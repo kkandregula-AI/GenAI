@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Generative AI · AI Education Series Ep 09</title>
+<meta name="description" content="Generative AI — text, image, video, audio generation, diffusion vs autoregressive, sample data & results, the 2026 landscape, with an AI tutor"/>
+<meta name="theme-color" content="#0a0710"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Generative AI"/>
+<link rel="manifest" id="manifest-link"/>
+<link rel="apple-touch-icon" id="apple-icon"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0a0710;--bg2:#100b1a;--card:#140e1f;
+  --border:#251c34;--border2:#332642;
+  --fuchsia:#e879f9;--violet:#a78bfa;--purple:#8b5cf6;--cyan:#22d3ee;--teal:#2dd4bf;--green:#4ade80;
+  --gold:#f4b942;--amber:#fbbf24;--pink:#f472b6;--orange:#fb923c;--red:#f87171;--blue:#60a5fa;--indigo:#818cf8;
+  --text:#eee9f4;--muted:#897fa0;--muted2:#403458;
+  --free:#4ade80;--ai:#f4b942;
+  --font-d:'Cinzel',serif;--font-b:'DM Sans',sans-serif;--font-m:'DM Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-height:100vh;overflow-x:hidden;padding-bottom:118px;font-size:15px;line-height:1.5}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(232,121,249,.045) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(115px);opacity:.14}
+.o1{width:500px;height:500px;background:radial-gradient(var(--fuchsia),transparent);top:-150px;left:-110px}
+.o2{width:360px;height:360px;background:radial-gradient(var(--cyan),transparent);bottom:25%;right:-100px}
+.o3{width:240px;height:240px;background:radial-gradient(var(--gold),transparent);bottom:6%;left:14%}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;border-radius:50%;background:#fff;animation:tw var(--d,3s) ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.06}50%{opacity:.5}}
+#prog{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--fuchsia),var(--cyan),var(--gold));z-index:300;transition:width .15s}
+
+header{position:sticky;top:0;z-index:200;background:rgba(10,7,16,.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:11px 16px;display:flex;align-items:center;justify-content:space-between}
+.badge{font-family:var(--font-d);font-size:.6rem;letter-spacing:.16em;color:var(--fuchsia);background:rgba(232,121,249,.09);border:1px solid rgba(232,121,249,.28);padding:5px 12px;border-radius:20px;display:flex;align-items:center;gap:6px}
+.bdot{width:6px;height:6px;background:var(--fuchsia);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+.ep{font-size:.6rem;font-family:var(--font-d);color:var(--gold);background:rgba(244,185,66,.1);border:1px solid rgba(244,185,66,.25);padding:4px 10px;border-radius:10px;letter-spacing:.08em}
+
+.hero{position:relative;z-index:1;text-align:center;padding:40px 18px 22px}
+.hero-ep{display:inline-flex;align-items:center;gap:8px;font-size:.66rem;letter-spacing:.16em;color:var(--fuchsia);text-transform:uppercase;background:rgba(232,121,249,.08);border:1px solid rgba(232,121,249,.22);padding:6px 16px;border-radius:20px;margin-bottom:16px}
+.hero h1{font-family:var(--font-d);font-size:clamp(1.7rem,7vw,2.7rem);line-height:1.1;margin-bottom:13px}
+.a1{color:var(--fuchsia)}.a2{color:var(--cyan)}
+.hero-sub{color:#c4bdd6;font-size:.92rem;max-width:450px;margin:0 auto 22px;line-height:1.8}
+.legend{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+.leg{display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:600;padding:6px 14px;border-radius:20px;border:1.5px solid}
+.leg-free{color:var(--free);border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.08)}
+.leg-ai{color:var(--ai);border-color:rgba(244,185,66,.4);background:rgba(244,185,66,.08)}
+.leg .dot{width:8px;height:8px;border-radius:50%}
+.leg-free .dot{background:var(--free)}
+.leg-ai .dot{background:var(--ai)}
+
+.scenario{position:relative;z-index:1;margin:14px 14px}
+.sc-query{background:linear-gradient(135deg,rgba(232,121,249,.1),rgba(34,211,238,.05));border:1px solid rgba(232,121,249,.38);border-radius:14px;padding:15px 16px;margin-bottom:11px;position:relative}
+.sc-dot{position:absolute;top:14px;right:14px;width:8px;height:8px;border-radius:50%;background:var(--fuchsia);animation:pulse 1.5s ease-in-out infinite}
+
+.tabs{position:sticky;top:53px;z-index:150;background:rgba(10,7,16,.95);backdrop-filter:blur(20px);display:flex;gap:8px;overflow-x:auto;padding:8px 14px 10px;scrollbar-width:none;border-bottom:1px solid var(--border)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:9px 12px;cursor:pointer;transition:all .2s;min-width:92px;text-align:center;flex-shrink:0;position:relative}
+.tab:hover{border-color:var(--fuchsia)}
+.tab.tfree.active{border-color:var(--free);background:rgba(74,222,128,.08)}
+.tab.tai.active{border-color:var(--ai);background:rgba(244,185,66,.08)}
+.tab.visited::after{content:'✓';position:absolute;top:4px;right:6px;font-size:.55rem;color:var(--green)}
+.tab .ti{font-size:1.3rem;margin-bottom:3px}
+.tab .tn{font-size:.62rem;font-weight:600;color:var(--text);line-height:1.3}
+.tab .tt{font-size:.5rem;margin-top:3px;padding:1px 6px;border-radius:6px;display:inline-block;font-weight:700;letter-spacing:.04em}
+.tab .tt-free{background:rgba(74,222,128,.14);color:var(--free)}
+.tab .tt-ai{background:rgba(244,185,66,.14);color:var(--ai)}
+
+.content{position:relative;z-index:1;padding:14px 14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:13px;animation:fu .35s ease}
+@keyframes fu{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+.mode-banner{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:13px;margin-bottom:14px}
+.mode-free{background:rgba(74,222,128,.07);border:1.5px solid rgba(74,222,128,.3)}
+.mode-ai{background:rgba(244,185,66,.07);border:1.5px solid rgba(244,185,66,.3)}
+.mode-ico{font-size:1.3rem;flex-shrink:0}
+.mode-ttl{font-size:.72rem;font-weight:700;font-family:var(--font-d);letter-spacing:.05em}
+.mode-sub{font-size:.66rem;color:var(--muted);margin-top:1px}
+.mode-tag{margin-left:auto;font-size:.58rem;font-weight:700;padding:4px 11px;border-radius:11px;flex-shrink:0}
+
+.card-title{font-family:var(--font-d);font-size:1.08rem;color:var(--fuchsia);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.25}
+.pill{font-size:.6rem;font-family:var(--font-b);padding:3px 9px;border-radius:10px}
+.pill-f{background:rgba(232,121,249,.12);border:1px solid rgba(232,121,249,.3);color:var(--fuchsia)}
+.pill-c{background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3);color:var(--cyan)}
+.pill-g{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:var(--green)}
+.pill-p{background:rgba(244,114,182,.1);border:1px solid rgba(244,114,182,.3);color:var(--pink)}
+.pill-gold{background:rgba(244,185,66,.1);border:1px solid rgba(244,185,66,.3);color:var(--gold)}
+.card-desc{color:#c0bad4;font-size:.86rem;line-height:1.85;margin-bottom:15px}
+
+.cbox{background:#080510;border:1px solid rgba(232,121,249,.2);border-radius:13px;padding:14px;margin-bottom:14px}
+.clabel{font-size:.6rem;letter-spacing:.13em;color:var(--fuchsia);font-family:var(--font-d);margin-bottom:9px}
+.cbody{font-family:var(--font-m);font-size:.74rem;color:#ecd9f5;line-height:1.9;overflow-x:auto;white-space:pre}
+.cbody .sym{color:var(--gold)}.cbody .kw{color:var(--cyan)}.cbody .cmt{color:var(--muted);font-style:italic}.cbody .num{color:var(--orange)}.cbody .grn{color:var(--green)}.cbody .pnk{color:var(--pink)}
+
+.slabel{font-size:.6rem;letter-spacing:.13em;color:var(--green);font-family:var(--font-d);margin-bottom:11px}
+.step{display:flex;gap:11px;margin-bottom:13px;align-items:flex-start}
+.sn{width:26px;height:26px;border-radius:50%;background:rgba(74,222,128,.1);border:1.5px solid var(--green);color:var(--green);font-size:.64rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.sb{flex:1}
+.sb .st{font-size:.82rem;font-weight:600;color:var(--text);margin-bottom:3px}
+.sb .sd{font-size:.74rem;color:var(--muted);line-height:1.65}
+.sb .sc{font-family:var(--font-m);font-size:.71rem;color:var(--cyan);background:rgba(34,211,238,.05);border:1px solid rgba(34,211,238,.1);border-radius:7px;padding:8px 11px;margin-top:6px;display:block;overflow-x:auto;line-height:1.85;white-space:pre}
+
+.tlabel{font-size:.6rem;letter-spacing:.13em;color:var(--gold);font-family:var(--font-d);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.dlbtn{background:rgba(244,185,66,.1);border:1px solid rgba(244,185,66,.3);color:var(--gold);padding:4px 12px;border-radius:8px;font-size:.6rem;cursor:pointer;font-family:var(--font-b);transition:all .2s}
+.dlbtn:hover{background:rgba(244,185,66,.22)}
+.twrap{overflow-x:auto;border-radius:11px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.7rem;font-family:var(--font-m)}
+th{background:#080510;color:var(--cyan);padding:9px 11px;text-align:left;font-size:.6rem;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+td{padding:8px 11px;border-bottom:1px solid rgba(37,28,52,.5);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:rgba(255,255,255,.016)}
+td.hl{color:var(--fuchsia);font-weight:500}
+td.ok{color:var(--green)} td.warn{color:var(--orange)} td.bad{color:var(--red)}
+
+.rbox{background:linear-gradient(135deg,rgba(232,121,249,.07),rgba(34,211,238,.04));border:1px solid rgba(232,121,249,.28);border-radius:13px;padding:14px;margin-top:13px}
+.rlbl{font-size:.6rem;letter-spacing:.13em;color:var(--fuchsia);font-family:var(--font-d);margin-bottom:6px}
+.rval{font-family:var(--font-m);font-size:.9rem;color:var(--fuchsia);font-weight:500;margin-bottom:5px;line-height:1.4}
+.rdesc{font-size:.76rem;color:#c0bad4;line-height:1.7}
+.insight{background:rgba(244,185,66,.04);border-left:3px solid var(--gold);border-radius:0 11px 11px 0;padding:11px 14px;margin-top:11px}
+.ititle{font-size:.65rem;color:var(--gold);font-weight:600;margin-bottom:4px;letter-spacing:.04em}
+.itext{font-size:.74rem;color:#c0bad4;line-height:1.7}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:13px}
+.gi{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:11px;text-align:center}
+.gicon{font-size:1.4rem;margin-bottom:5px}
+.gname{font-size:.68rem;font-weight:600;margin-bottom:3px}
+.gdesc{font-size:.62rem;color:var(--muted);line-height:1.5}
+
+.pg-btn{background:linear-gradient(135deg,var(--purple),var(--fuchsia));border:none;border-radius:11px;padding:12px;font-size:.8rem;font-weight:600;color:#0a0710;cursor:pointer;font-family:var(--font-b);transition:all .2s}
+.pg-btn:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(232,121,249,.3)}
+.pg-btn2{background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:11px;padding:10px;font-size:.74rem;font-weight:600;cursor:pointer;font-family:var(--font-b)}
+.ai-btn{background:linear-gradient(135deg,var(--gold),var(--orange));border:none;border-radius:11px;padding:12px;font-size:.8rem;font-weight:600;color:#1a1206;cursor:pointer;font-family:var(--font-b);transition:all .2s}
+.ai-btn:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(244,185,66,.35)}
+.ai-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+input[type=range]{width:100%;accent-color:var(--fuchsia);cursor:pointer;height:6px}
+canvas.pg{width:100%;border-radius:12px;background:#080510;border:1px solid var(--border2)}
+
+.api-inp{flex:1;background:#080510;border:1px solid var(--border2);border-radius:9px;padding:10px 13px;color:var(--text);font-size:.78rem;font-family:var(--font-m);outline:none;transition:border-color .2s;width:100%}
+.api-inp:focus{border-color:var(--gold)}
+.api-inp::placeholder{color:var(--muted2)}
+.qchip{background:rgba(232,121,249,.06);border:1px solid rgba(232,121,249,.22);border-radius:10px;padding:10px 12px;font-size:.7rem;color:#c0bad4;line-height:1.55;cursor:pointer;transition:all .2s;text-align:left}
+.qchip:hover{border-color:var(--gold);background:rgba(244,185,66,.08)}
+.out-txt{font-size:.8rem;color:var(--text);line-height:1.85;white-space:pre-wrap;font-family:var(--font-b)}
+.out-empty{color:var(--muted);font-size:.74rem;font-style:italic;text-align:center;padding:16px 0}
+.streaming::after{content:'▋';animation:blink .7s step-end infinite;color:var(--gold)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+#bottomNav{position:fixed;bottom:44px;left:0;right:0;z-index:210;background:rgba(10,7,16,.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:9px 14px;display:flex;align-items:center;gap:11px}
+.nav-btn{flex:1;background:rgba(232,121,249,.1);border:1px solid rgba(232,121,249,.3);color:var(--fuchsia);border-radius:11px;padding:11px 8px;font-size:.74rem;font-weight:600;cursor:pointer;font-family:var(--font-b);transition:all .2s;text-align:center}
+.nav-btn:hover{background:rgba(232,121,249,.2)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed}
+.nav-prog{text-align:center;flex-shrink:0}
+.nav-prog .np-txt{font-size:.64rem;color:var(--muted);font-family:var(--font-m);margin-bottom:4px}
+.nav-prog .np-bar{width:96px;height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.nav-prog .np-fill{height:100%;background:linear-gradient(90deg,var(--fuchsia),var(--cyan));border-radius:3px;transition:width .4s}
+
+.citations{position:relative;z-index:1;margin:0 14px 14px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px}
+.cit-ttl{font-family:var(--font-d);font-size:.92rem;color:var(--text);margin-bottom:13px}
+.cit-item{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid rgba(37,28,52,.5)}
+.cit-item:last-child{border-bottom:none}
+.cn{width:23px;height:23px;border-radius:50%;background:rgba(232,121,249,.1);border:1px solid rgba(232,121,249,.28);color:var(--fuchsia);font-size:.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.cb .ctitle{font-size:.74rem;font-weight:600;color:var(--text);margin-bottom:3px}
+.cb .cdesc{font-size:.66rem;color:var(--muted);line-height:1.55}
+.cb a{font-size:.63rem;color:var(--cyan);text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-top:4px}
+.cb a:hover{text-decoration:underline}
+.fb{font-size:.55rem;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);color:var(--green);padding:1px 6px;border-radius:8px;margin-left:5px}
+
+footer{position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(10,7,16,.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:10px 16px;text-align:center}
+.ftxt{font-size:.58rem;color:var(--muted);letter-spacing:.08em;font-family:var(--font-d)}
+.ftxt span{color:var(--gold)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+@media(max-width:380px){.g2,.g3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="o1 orb"></div><div class="o2 orb"></div><div class="o3 orb"></div>
+<div id="stars"></div><div id="prog"></div>
+
+<header>
+  <div class="badge"><span class="bdot"></span>🚀 AI EDUCATION SERIES</div>
+  <div class="ep">EP · 09</div>
+</header>
+
+<div class="hero">
+  <div class="hero-ep">🎨 Episode 9 · Generative AI</div>
+  <h1><span class="a1">Generative AI</span><br><span class="a2">Text · Image · Video · Audio</span></h1>
+  <div class="hero-sub">The most exciting frontier in AI — machines that create. You've learned how AI thinks; now learn how it generates words, images, video, and sound, and where the field stands in 2026.</div>
+  <div class="legend">
+    <span class="leg leg-free"><span class="dot"></span>🆓 FREE · No API needed</span>
+    <span class="leg leg-ai"><span class="dot"></span>🤖 AI · Optional, your key</span>
+  </div>
+  <div style="font-size:.66rem;color:var(--muted);margin-top:9px">9 free interactive tabs · 1 optional AI tutor · the most extensive episode yet</div>
+</div>
+
+<div class="scenario">
+  <div style="font-family:var(--font-d);font-size:.6rem;letter-spacing:.16em;color:var(--fuchsia);margin-bottom:10px">🧭 ONE PROMPT · FOUR MODALITIES · FOLLOW IT THROUGH</div>
+  <div class="sc-query">
+    <div style="font-size:.6rem;color:var(--fuchsia);font-family:var(--font-d);letter-spacing:.1em;margin-bottom:6px">🎯 OUR RUNNING PROMPT</div>
+    <div style="font-size:1.05rem;font-weight:600;color:var(--text);line-height:1.45;margin-bottom:5px">"A red fox sitting in a snowy forest at sunset."</div>
+    <div style="font-size:.74rem;color:var(--muted);line-height:1.65">One prompt — we follow it through every kind of generative AI: written as a <span style="color:var(--cyan)">story</span>, drawn as an <span style="color:var(--fuchsia)">image</span>, animated into <span style="color:var(--pink)">video</span>, and turned into <span style="color:var(--gold)">sound</span>. Same idea, four machines, with real sample data and results at each step.</div>
+    <div class="sc-dot"></div>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:13px;overflow:hidden">
+    <div style="font-size:.6rem;color:var(--fuchsia);font-family:var(--font-d);letter-spacing:.1em;padding:11px 13px;border-bottom:1px solid var(--border)">📍 YOUR LEARNING PATH — tap any step to jump</div>
+    <div id="roadmap"></div>
+  </div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="content" id="content"></div>
+
+<div class="citations" id="cit">
+  <div class="cit-ttl">📚 Citations &amp; Free Resources</div>
+  <div class="cit-item"><div class="cn">1</div><div class="cb"><div class="ctitle">"Denoising Diffusion Probabilistic Models" — Ho et al. (2020) <span class="fb">FREE</span></div><div class="cdesc">The foundational paper that made diffusion models work for image generation. The basis of Stable Diffusion, Midjourney, and modern video models.</div><a href="https://arxiv.org/abs/2006.11239" target="_blank">🔗 arxiv.org — DDPM</a></div></div>
+  <div class="cit-item"><div class="cn">2</div><div class="cb"><div class="ctitle">"High-Resolution Image Synthesis with Latent Diffusion" (2022) <span class="fb">FREE</span></div><div class="cdesc">The Stable Diffusion paper — how diffusion in compressed "latent space" made image generation fast and cheap enough for everyone.</div><a href="https://arxiv.org/abs/2112.10752" target="_blank">🔗 arxiv.org — Latent Diffusion</a></div></div>
+  <div class="cit-item"><div class="cn">3</div><div class="cb"><div class="ctitle">Lil'Log — "What are Diffusion Models?" <span class="fb">FREE</span></div><div class="cdesc">Lilian Weng's beautifully clear deep-dive into the math of diffusion. The best free written explanation online.</div><a href="https://lilianweng.github.io/posts/2021-07-11-diffusion-models/" target="_blank">🔗 lilianweng.github.io — diffusion models</a></div></div>
+  <div class="cit-item"><div class="cn">4</div><div class="cb"><div class="ctitle">"Generative Adversarial Networks" — Goodfellow et al. (2014) <span class="fb">FREE</span></div><div class="cdesc">The paper that launched the modern generative era — the GAN, two networks competing to create realistic data.</div><a href="https://arxiv.org/abs/1406.2661" target="_blank">🔗 arxiv.org — GANs</a></div></div>
+  <div class="cit-item"><div class="cn">5</div><div class="cb"><div class="ctitle">Hugging Face — Diffusion Models Course <span class="fb">FREE</span></div><div class="cdesc">A complete hands-on course building diffusion models from scratch in Python. The perfect practical follow-up.</div><a href="https://huggingface.co/learn/diffusion-course" target="_blank">🔗 huggingface.co/learn — diffusion course</a></div></div>
+  <div class="cit-item"><div class="cn">6</div><div class="cb"><div class="ctitle">Jay Alammar — "The Illustrated Stable Diffusion" <span class="fb">FREE</span></div><div class="cdesc">The clearest visual walkthrough of how text becomes an image, step by step.</div><a href="https://jalammar.github.io/illustrated-stable-diffusion/" target="_blank">🔗 jalammar.github.io — illustrated stable diffusion</a></div></div>
+  <div class="cit-item"><div class="cn">7</div><div class="cb"><div class="ctitle">LMArena — Text, Image &amp; Video Leaderboards <span class="fb">FREE</span></div><div class="cdesc">Crowdsourced rankings of the best generative models, updated continuously by millions of human votes.</div><a href="https://lmarena.ai" target="_blank">🔗 lmarena.ai</a></div></div>
+  <div class="cit-item"><div class="cn">8</div><div class="cb"><div class="ctitle">Anthropic — Claude &amp; Responsible Generative AI <span class="fb">FREE</span></div><div class="cdesc">How a frontier lab approaches building powerful generative models safely and responsibly.</div><a href="https://www.anthropic.com/research" target="_blank">🔗 anthropic.com/research</a></div></div>
+</div>
+
+<div id="bottomNav">
+  <button class="nav-btn" id="prevBtn" onclick="navTab(-1)">← Prev</button>
+  <div class="nav-prog">
+    <div class="np-txt" id="navProgTxt">Step 1 of 10</div>
+    <div class="np-bar"><div class="np-fill" id="navProgFill" style="width:10%"></div></div>
+  </div>
+  <button class="nav-btn" id="nextBtn" onclick="navTab(1)">Next →</button>
+</div>
+
+<footer>
+  <div class="ftxt">🚀 AI EDUCATION SERIES · <span>Generative AI</span> · Krishnamurthy Kandregula · INNOVATION LAB</div>
+</footer>
+
+<script>
+(()=>{const c=document.getElementById('stars');for(let i=0;i<55;i++){const s=document.createElement('div');s.className='star';const z=Math.random()*1.8+.4;s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(Math.random()*4+2).toFixed(1)}s;animation-delay:${(Math.random()*6).toFixed(1)}s`;c.appendChild(s);}})();
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('prog').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+function dlCSV(n,c){const b=new Blob([c],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();}
+function safeSet(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+
+const TABMETA=[
+  {ico:'🎨',name:'What is GenAI?',type:'free'},
+  {ico:'🏗️',name:'4 Architectures',type:'free'},
+  {ico:'🌫️',name:'Diffusion Demo',type:'free'},
+  {ico:'✍️',name:'Text Gen',type:'free'},
+  {ico:'🖼️',name:'Image Gen',type:'free'},
+  {ico:'🎬',name:'Video & Audio',type:'free'},
+  {ico:'📊',name:'2026 Landscape',type:'free'},
+  {ico:'🧪',name:'Test & Evaluate',type:'free'},
+  {ico:'⚠️',name:'Risks & Future',type:'free'},
+  {ico:'🤖',name:'AI Tutor',type:'ai'},
+];
+document.getElementById('tabs').innerHTML=TABMETA.map((t,i)=>`
+  <div class="tab ${t.type==='free'?'tfree':'tai'} ${i===0?'active':''}" onclick="showTab(${i})">
+    <div class="ti">${t.ico}</div><div class="tn">${t.name}</div>
+    <div class="tt ${t.type==='free'?'tt-free':'tt-ai'}">${t.type==='free'?'FREE':'AI'}</div>
+  </div>`).join('');
+
+const roadmapData=[
+  {n:1,col:'var(--fuchsia)',icon:'🎨',title:'What is Generative AI?',desc:'Discriminative vs generative — the difference between recognising a fox and drawing one.',type:'free'},
+  {n:2,col:'var(--cyan)',icon:'🏗️',title:'The 4 Architectures',desc:'GANs, VAEs, Diffusion, Autoregressive — how each one generates, with trade-offs.',type:'free'},
+  {n:3,col:'var(--violet)',icon:'🌫️',title:'Diffusion — Live Demo',desc:'Watch noise become an image, step by step. The engine behind Midjourney & Sora.',type:'free'},
+  {n:4,col:'var(--green)',icon:'✍️',title:'Text Generation',desc:'How LLMs write — sampling, temperature, top-p. Our fox prompt becomes a story.',type:'free'},
+  {n:5,col:'var(--pink)',icon:'🖼️',title:'Image Generation',desc:'Text → image: how the prompt guides denoising. Diffusion vs the new autoregressive way.',type:'free'},
+  {n:6,col:'var(--orange)',icon:'🎬',title:'Video & Audio',desc:'The 2026 frontier — diffusion transformers, synced audio-visual generation, music & voice.',type:'free'},
+  {n:7,col:'var(--blue)',icon:'📊',title:'The 2026 Landscape',desc:'Who leads where — the latest models for text, image, video, and the trends shaping them.',type:'free'},
+  {n:8,col:'var(--gold)',icon:'🧪',title:'Test Data & Evaluation',desc:'How we measure generative quality — FID, CLIP score, human arenas. With sample results.',type:'free'},
+  {n:9,col:'var(--red)',icon:'⚠️',title:'Risks & The Future',desc:'Deepfakes, copyright, jobs — and where generative AI is heading next.',type:'free'},
+  {n:10,col:'var(--gold)',icon:'🤖',title:'AI Tutor (optional)',desc:'Go deep on any generative topic with Claude Haiku — cost-protected.',type:'ai'},
+];
+document.getElementById('roadmap').innerHTML=roadmapData.map((r,i)=>`
+  <div style="display:flex;gap:11px;padding:9px 13px;border-bottom:${i<roadmapData.length-1?'1px solid rgba(37,28,52,.7)':'none'};cursor:pointer;transition:background .2s" onmouseover="this.style.background='rgba(232,121,249,.04)'" onmouseout="this.style.background=''" onclick="showTab(${i})">
+    <div id="rm${i}" style="width:25px;height:25px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid ${r.col};color:${r.col};font-size:.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${r.n}</div>
+    <div style="flex:1"><div style="font-size:.76rem;font-weight:600;color:${r.col};margin-bottom:1px">${r.icon} ${r.title} ${r.type==='ai'?'<span style="font-size:.52rem;background:rgba(244,185,66,.14);color:var(--ai);padding:1px 6px;border-radius:6px;font-weight:700;margin-left:3px">AI</span>':'<span style="font-size:.52rem;background:rgba(74,222,128,.12);color:var(--free);padding:1px 6px;border-radius:6px;font-weight:700;margin-left:3px">FREE</span>'}</div><div style="font-size:.66rem;color:var(--muted);line-height:1.5">${r.desc}</div></div>
+  </div>`).join('');
+
+const visited=new Set();
+const freeBanner=`<div class="mode-banner mode-free"><span class="mode-ico">🆓</span><div><div class="mode-ttl" style="color:var(--free)">FREE INTERACTIVE LESSON</div><div class="mode-sub">No API key · No cost · Works offline · Real 2026 data</div></div><div class="mode-tag" style="background:rgba(74,222,128,.15);color:var(--free)">FREE ✓</div></div>`;
+
+const tabs=[
+
+// 0 — WHAT IS GENAI
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">🎨 What is Generative AI? <span class="pill pill-f">Machines That Create</span></div>
+  <div class="card-desc">Most of the AI in this series <b style="color:var(--text)">recognises</b> things — is this a fox? will this student pass? Generative AI flips that: instead of labelling existing data, it <b style="color:var(--text)">creates new data</b> — a fox that never existed, a story never written, a voice never recorded. That one shift powers the entire creative AI revolution.</div>
+
+  <div class="cbox">
+    <div class="clabel">🔬 THE CORE DIFFERENCE</div>
+    <div class="cbody"><span class="sym">Discriminative AI</span> (Ep 06, 07):
+  input → <span class="kw">label</span>
+  "Is this a fox?" → <span class="grn">"Yes, 94%"</span>
+
+<span class="sym">Generative AI</span> (this episode):
+  prompt → <span class="pnk">brand-new content</span>
+  "A red fox in snow" → <span class="pnk">[a new image]</span>
+
+<span class="cmt">// Discriminative draws boundaries.</span>
+<span class="cmt">// Generative learns the whole distribution —</span>
+<span class="cmt">// so it can sample new points from it.</span></div>
+  </div>
+
+  <div class="slabel">🎯 THE FOUR MODALITIES WE'LL EXPLORE</div>
+  <div class="g2">
+    <div class="gi" style="text-align:left;padding:12px"><div style="font-size:.95rem;margin-bottom:4px">✍️ <span style="color:var(--green);font-weight:700;font-size:.74rem">Text</span></div><div style="font-size:.66rem;color:#c0bad4;line-height:1.6">LLMs like Claude & GPT. Write stories, code, answers. Built on transformers (Ep 08).</div></div>
+    <div class="gi" style="text-align:left;padding:12px"><div style="font-size:.95rem;margin-bottom:4px">🖼️ <span style="color:var(--fuchsia);font-weight:700;font-size:.74rem">Image</span></div><div style="font-size:.66rem;color:#c0bad4;line-height:1.6">Midjourney, Stable Diffusion, GPT Image. Text → picture via diffusion or tokens.</div></div>
+    <div class="gi" style="text-align:left;padding:12px"><div style="font-size:.95rem;margin-bottom:4px">🎬 <span style="color:var(--pink);font-weight:700;font-size:.74rem">Video</span></div><div style="font-size:.66rem;color:#c0bad4;line-height:1.6">Sora, Veo, Kling. The 2026 frontier — cinematic clips with synced audio.</div></div>
+    <div class="gi" style="text-align:left;padding:12px"><div style="font-size:.95rem;margin-bottom:4px">🎵 <span style="color:var(--gold);font-weight:700;font-size:.74rem">Audio</span></div><div style="font-size:.66rem;color:#c0bad4;line-height:1.6">Music, voices, sound effects. Suno, ElevenLabs — text → sound.</div></div>
+  </div>
+
+  <div class="cbox">
+    <div class="clabel">🔬 THE KEY IDEA — LEARNING A DISTRIBUTION</div>
+    <div class="cbody"><span class="cmt">// Show a model a million photos of foxes.</span>
+<span class="cmt">// It doesn't memorise them — it learns the</span>
+<span class="cmt">// PATTERN of "what makes a fox look like a fox":</span>
+
+  pointy ears + russet fur + bushy tail + …
+
+<span class="grn">// Now it can generate INFINITE new foxes</span>
+<span class="grn">// that follow the pattern but never existed.</span></div>
+  </div>
+
+  <div class="rbox"><div class="rlbl">✅ WHERE THIS FITS IN THE SERIES</div><div class="rval">Neural nets (06) → Transformers (08) → Generative AI (here)</div><div class="rdesc">Text generation uses the transformers you just learned. Image and video generation use a different engine — diffusion — which we'll demo live. By the end you'll understand every kind of "AI that creates", from ChatGPT to Sora.</div></div>
+  <div class="insight"><div class="ititle">💡 GENERATIVE ≠ CONSCIOUS</div><div class="itext">A generative model isn't "imagining" like a human. It's sampling from a learned statistical pattern of its training data. The results feel creative, but underneath it's sophisticated pattern-completion. Keeping this in mind helps you understand both its magic and its limits (hallucination, bias — Ep 07).</div></div>
+</div>`},
+
+// 1 — ARCHITECTURES
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">🏗️ The 4 Architectures <span class="pill pill-c">How Machines Generate</span></div>
+  <div class="card-desc">There isn't one way to generate — there are four major families, each with a clever trick. Understanding them is the key to understanding every generative tool. Here they are, from oldest to newest.</div>
+
+  ${[
+    {n:1,col:'var(--blue)',icon:'🥊',t:'GAN — Generative Adversarial Network',year:'2014',how:'Two networks fight: a Generator makes fakes, a Discriminator tries to spot them. They train against each other until the fakes are indistinguishable from real.',good:'Sharp, fast results',bad:'Unstable to train, less diverse',use:'Faces (thispersondoesnotexist), style transfer'},
+    {n:2,col:'var(--teal)',icon:'🗜️',t:'VAE — Variational Autoencoder',year:'2013',how:'Squeezes data into a compact "latent code", then reconstructs it. By sampling new codes, it generates new data. The compression idea lives inside modern diffusion too.',good:'Stable, smooth latent space',bad:'Blurrier outputs',use:'The compression layer inside Stable Diffusion'},
+    {n:3,col:'var(--fuchsia)',icon:'🌫️',t:'Diffusion Model',year:'2020',how:'Start with pure noise. Remove a little noise, then a little more, guided by the prompt — until a clean image emerges. Like sculpting a photo out of static.',good:'Stunning quality & diversity',bad:'Slow (many steps)',use:'Midjourney, Stable Diffusion, Sora, Veo'},
+    {n:4,col:'var(--gold)',icon:'🔤',t:'Autoregressive',year:'2018→2025',how:'Generate one piece at a time, each based on all before it — exactly like transformers writing text (Ep 08). Now applied to images too (GPT Image 1.5): an image as a sequence of tokens.',good:'Unified with text, great prompt-following & text rendering',bad:'Can be slow per token',use:'GPT (text), GPT Image 1.5 (images)'},
+  ].map(a=>`
+    <div style="background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:12px;padding:13px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">
+        <span style="font-size:1.4rem">${a.icon}</span>
+        <div style="flex:1"><div style="font-size:.8rem;font-weight:600;color:${a.col}">${a.t}</div><div style="font-size:.56rem;color:var(--muted);font-family:var(--font-m)">since ${a.year}</div></div>
+      </div>
+      <div style="font-size:.7rem;color:#c0bad4;line-height:1.7;margin-bottom:8px">${a.how}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
+        <div style="font-size:.62rem;color:var(--green);background:rgba(74,222,128,.05);border-radius:6px;padding:5px 8px">✓ ${a.good}</div>
+        <div style="font-size:.62rem;color:var(--orange);background:rgba(251,146,60,.05);border-radius:6px;padding:5px 8px">⚠ ${a.bad}</div>
+      </div>
+      <div style="font-size:.62rem;color:var(--muted);background:rgba(255,255,255,.02);border-radius:6px;padding:5px 8px"><b style="color:${a.col}">Used in:</b> ${a.use}</div>
+    </div>`).join('')}
+
+  <div class="tlabel">📋 ARCHITECTURE COMPARISON <button class="dlbtn" onclick="dlCSV('genai_architectures.csv','Architecture,Year,Speed,Quality,Best_For\\nGAN,2014,Fast,High but less diverse,Faces and style transfer\\nVAE,2013,Fast,Lower (blurry),Compression inside diffusion\\nDiffusion,2020,Slow,Excellent,Images video Midjourney Sora\\nAutoregressive,2018-2025,Medium,Excellent + great text,GPT text and GPT Image\\n')">⬇ Download CSV</button></div>
+  <div class="twrap"><table>
+    <thead><tr><th>Architecture</th><th>Speed</th><th>Quality</th><th>Flagship Use</th></tr></thead>
+    <tbody>
+      <tr><td class="hl">GAN</td><td class="ok">Fast</td><td class="warn">High, less diverse</td><td>Realistic faces</td></tr>
+      <tr><td class="hl">VAE</td><td class="ok">Fast</td><td class="bad">Blurrier</td><td>Inside diffusion</td></tr>
+      <tr><td class="hl">Diffusion</td><td class="warn">Slow</td><td class="ok">Excellent</td><td>Midjourney, Sora</td></tr>
+      <tr><td class="hl">Autoregressive</td><td class="warn">Medium</td><td class="ok">Excellent</td><td>GPT, GPT Image</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="rbox"><div class="rlbl">✅ THE 2026 PICTURE</div><div class="rval">Diffusion dominates image/video · Autoregressive dominates text (and is rising for images)</div><div class="rdesc">The big 2026 story: the line between them is blurring. Video models use "Diffusion Transformers" (DiT) — diffusion + the transformer from Ep 08. And OpenAI's GPT Image 1.5 went fully autoregressive, generating images like text, one token at a time, with remarkable prompt-following and text rendering.</div></div>
+  <div class="insight"><div class="ititle">💡 THEY ALL SHARE ONE GOAL</div><div class="itext">Every architecture is trying to do the same thing: learn the probability distribution of real data so it can sample new examples. GANs learn it through competition, VAEs through compression, diffusion through denoising, autoregressive through next-token prediction. Four roads, one destination.</div></div>
+</div>`},
+
+// 2 — DIFFUSION DEMO
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">🌫️ Diffusion — Live Demo <span class="pill pill-f">Noise → Image</span></div>
+  <div class="card-desc">Diffusion is the magic behind Midjourney, Stable Diffusion, Sora, and Veo. The idea sounds impossible: start with pure random noise and gradually remove it until a picture appears. Let's watch it happen, step by step, right here.</div>
+
+  <div style="background:rgba(232,121,249,.05);border:2px solid rgba(232,121,249,.3);border-radius:14px;padding:15px;margin-bottom:13px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <span style="font-size:1.1rem">🎬</span>
+      <div style="font-family:var(--font-d);font-size:.76rem;color:var(--fuchsia)">DENOISING VISUALISER · 100% FREE</div>
+      <div style="margin-left:auto;background:rgba(74,222,128,.15);border:1px solid rgba(74,222,128,.4);color:var(--green);font-size:.6rem;padding:3px 10px;border-radius:11px;font-weight:700">FREE ✓</div>
+    </div>
+
+    <canvas id="diffCanvas" class="pg" height="200" style="margin-bottom:10px"></canvas>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="font-size:.62rem;color:var(--muted);white-space:nowrap">Denoising step: <span id="diffStep" style="color:var(--fuchsia);font-family:var(--font-m)">0</span> / 20</div>
+      <input type="range" id="diffSlider" min="0" max="20" step="1" value="0" oninput="renderDiffusion(parseInt(this.value))"/>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="pg-btn" onclick="animateDiffusion()">▶ Animate Denoising</button>
+      <button class="pg-btn2" onclick="renderDiffusion(0)">↺ Reset to Noise</button>
+    </div>
+    <div id="diffStatus" style="font-size:.66rem;color:#c0bad4;text-align:center;margin-top:10px;line-height:1.6;background:rgba(232,121,249,.05);border-radius:8px;padding:9px">Step 0: Pure random noise. No structure yet — just static.</div>
+  </div>
+
+  <div class="slabel">🧪 HOW DIFFUSION WORKS — 2 PHASES</div>
+  <div class="step"><div class="sn">1</div><div class="sb"><div class="st">Training: add noise (forward)</div><div class="sd">Take real fox photos. Add a tiny bit of noise, then more, then more — until pure static. The model learns to predict the noise that was added at each step.</div></div></div>
+  <div class="step"><div class="sn">2</div><div class="sb"><div class="st">Generating: remove noise (reverse)</div><div class="sd">Start with fresh random noise. The trained model predicts "what noise should I remove?" and subtracts it — guided by your text prompt. Repeat ~20–50 times → a clean image emerges.</div></div></div>
+
+  <div class="cbox">
+    <div class="clabel">🔬 WHY "LATENT" DIFFUSION IS FASTER</div>
+    <div class="cbody"><span class="cmt">// Denoising a full 1024×1024 image = millions</span>
+<span class="cmt">// of pixels × 50 steps = very slow.</span>
+
+<span class="sym">Trick:</span> compress image to a tiny "latent"
+(using a <span class="kw">VAE</span>!) → denoise in that small space
+→ decompress at the end.
+
+<span class="grn">// 48× less data to process. This is what made</span>
+<span class="grn">// Stable Diffusion run on a normal GPU.</span></div>
+  </div>
+
+  <div class="rbox"><div class="rlbl">✅ THE INTUITION</div><div class="rval">Diffusion = learning to sculpt signal out of noise, one gentle step at a time</div><div class="rdesc">Think of a sculptor seeing a fox inside a block of marble, chipping away everything that isn't fox. Diffusion does this with noise: each step removes a bit of randomness, revealing the image the prompt asked for. The prompt is the sculptor's vision.</div></div>
+  <div class="insight"><div class="ititle">💡 THE PROMPT STEERS EVERY STEP</div><div class="itext">At each denoising step, your text prompt (turned into embeddings, Ep 08) nudges the model toward "fox" and "snow" and "sunset". Change one word and every step bends differently — which is why prompt wording matters so much in image generation, just like in Ep 04.</div></div>
+</div>`},
+
+// 3 — TEXT GEN
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">✍️ Text Generation <span class="pill pill-g">How LLMs Write</span></div>
+  <div class="card-desc">You learned <i>how</i> a transformer predicts the next token (Ep 08). But how does it turn that into creative writing? The answer is <b style="color:var(--text)">sampling</b> — and a few dials that control creativity vs. focus. Let's generate our fox story.</div>
+
+  <div class="cbox">
+    <div class="clabel">🔬 THE NEXT-TOKEN LOTTERY</div>
+    <div class="cbody"><span class="cmt">// Prompt: "A red fox sitting in a snowy..."</span>
+<span class="cmt">// The model outputs probabilities for what's next:</span>
+
+  <span class="kw">forest</span>     <span class="num">58%</span>  ████████████
+  <span class="kw">field</span>      <span class="num">19%</span>  ████
+  <span class="kw">clearing</span>   <span class="num">11%</span>  ██
+  <span class="kw">landscape</span>   <span class="num">7%</span>  █
+  <span class="kw">...</span>          <span class="num">5%</span>  █
+
+<span class="grn">// It picks one (often the top), adds it, repeats.</span></div>
+  </div>
+
+  <div class="slabel">🎛️ THE 3 DIALS THAT CONTROL CREATIVITY</div>
+  <div class="step"><div class="sn">1</div><div class="sb"><div class="st">Temperature 🌡️</div><div class="sd">Low (0.2) = focused, predictable, repeats the safe choice. High (1.2) = creative, surprising, riskier. It's the "imagination" dial.</div><code class="sc">temp 0.2 → "...snowy forest." (always)
+temp 1.0 → "...snowy forest / field / wonderland"</code></div></div>
+  <div class="step"><div class="sn">2</div><div class="sb"><div class="st">Top-p (nucleus) 🎯</div><div class="sd">Only consider the most likely words that add up to p% of probability. top-p=0.9 keeps the sensible options, drops the weird 10% tail.</div></div></div>
+  <div class="step"><div class="sn">3</div><div class="sb"><div class="st">Top-k 🔢</div><div class="sd">Only consider the top K candidates (e.g. K=40). Simple cap on how many words are in the running.</div></div></div>
+
+  <div class="tlabel">📋 SAMPLE: SAME PROMPT, DIFFERENT TEMPERATURE <button class="dlbtn" onclick="dlCSV('text_gen_temperature.csv','Temperature,Behaviour,Sample_Output\\n0.0,Deterministic,A red fox sat quietly in the snowy forest.\\n0.5,Balanced,A red fox rested beneath frosted pines as snow fell softly.\\n1.0,Creative,A russet fox curled like an ember against the hushed white woods.\\n1.5,Wild,Vermilion fox—a spark of warmth threading the silver-dusked pines.\\n')">⬇ Download CSV</button></div>
+  <div class="twrap"><table>
+    <thead><tr><th>Temp</th><th>Style</th><th>Output (our fox)</th></tr></thead>
+    <tbody>
+      <tr><td class="hl">0.0</td><td class="ok">Safe</td><td>"A red fox sat quietly in the snowy forest."</td></tr>
+      <tr><td class="hl">0.5</td><td>Balanced</td><td>"A red fox rested beneath frosted pines as snow fell softly."</td></tr>
+      <tr><td class="hl">1.0</td><td class="warn">Creative</td><td>"A russet fox curled like an ember against the hushed white woods."</td></tr>
+      <tr><td class="hl">1.5</td><td class="bad">Wild</td><td>"Vermilion fox—a spark threading the silver-dusked pines."</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="rbox"><div class="rlbl">✅ GENERATION = PREDICTION + SAMPLING</div><div class="rval">Transformer predicts probabilities → sampling dials pick words → repeat</div><div class="rdesc">That's all "creative writing" is, mechanically: predict a distribution over the next token, sample from it with some randomness, append, and loop. Temperature and top-p are why the same prompt gives you a fresh answer each time — and why you can tune an LLM from precise to poetic.</div></div>
+  <div class="insight"><div class="ititle">💡 TRY IT IN THE AI TUTOR</div><div class="itext">The optional tutor (last tab) is a live text generator. Ask it to write our fox scene, then ask it to rewrite it "more creatively" — you're directly experiencing temperature and sampling in action. It's the only modality in this episode you can run live for free with your own key.</div></div>
+</div>`},
+
+// 4 — IMAGE GEN
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">🖼️ Image Generation <span class="pill pill-p">Text → Picture</span></div>
+  <div class="card-desc">Now we combine everything: our text prompt, embeddings (Ep 08), and diffusion (Tab 3) come together to paint a fox. There are two ways modern models do this in 2026 — let's see both.</div>
+
+  <div class="cbox">
+    <div class="clabel">🔬 THE DIFFUSION PIPELINE — TEXT TO IMAGE</div>
+    <div class="cbody"><span class="kw">1.</span> Prompt → <span class="sym">text embeddings</span>    <span class="cmt">"red fox, snow, sunset"</span>
+<span class="kw">2.</span> Start with <span class="sym">random noise</span>
+<span class="kw">3.</span> Denoise, <span class="pnk">guided by the embeddings</span>
+<span class="kw">4.</span> Repeat ~30 steps
+<span class="kw">5.</span> VAE decodes latent → <span class="grn">final image</span>
+
+<span class="cmt">// The text "pulls" the noise toward an image</span>
+<span class="cmt">// that matches the words. This is "guidance".</span></div>
+  </div>
+
+  <div class="slabel">⚔️ 2026: TWO WAYS TO MAKE AN IMAGE</div>
+  <div class="g2">
+    <div class="gi" style="text-align:left;padding:13px"><div style="font-size:.74rem;font-weight:700;color:var(--fuchsia);margin-bottom:6px">🌫️ Diffusion</div><div style="font-size:.67rem;color:#c0bad4;line-height:1.7">Denoise an entire image at once, over many steps. <b>Midjourney, Stable Diffusion, Imagen.</b> Amazing artistic quality, but historically weak at rendering text inside images.</div></div>
+    <div class="gi" style="text-align:left;padding:13px"><div style="font-size:.74rem;font-weight:700;color:var(--gold);margin-bottom:6px">🔤 Autoregressive</div><div style="font-size:.67rem;color:#c0bad4;line-height:1.7">Build the image token by token like text. <b>GPT Image 1.5 (Dec 2025).</b> Uses the LLM's reasoning — superb prompt-following and finally <b>readable text in images</b>.</div></div>
+  </div>
+
+  <div class="tlabel">📋 IMAGE GENERATION CONCEPTS <button class="dlbtn" onclick="dlCSV('image_gen_concepts.csv','Term,Meaning\\nGuidance scale,How strictly to follow the prompt (higher = more literal)\\nSeed,Random starting point - same seed = same image\\nSteps,More denoising steps = more detail (and slower)\\nNegative prompt,What to AVOID (e.g. blurry extra limbs)\\nLatent space,Compressed space where denoising happens\\nControlNet,Guide generation with a sketch or pose\\n')">⬇ Download CSV</button></div>
+  <div class="twrap"><table>
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td class="hl">Guidance scale</td><td>How literally to follow the prompt</td></tr>
+      <tr><td class="hl">Seed</td><td>Starting point — same seed = same image</td></tr>
+      <tr><td class="hl">Steps</td><td>More = more detail, but slower</td></tr>
+      <tr><td class="hl">Negative prompt</td><td>What to avoid (blurry, extra limbs)</td></tr>
+      <tr><td class="hl">ControlNet</td><td>Steer with a sketch, pose, or depth map</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="rbox"><div class="rlbl">✅ OUR FOX, GENERATED</div><div class="rval">"red fox, snowy forest, sunset" + seed 42 + 30 steps → 🦊❄️🌅</div><div class="rdesc">The prompt's embeddings guide 30 denoising steps from noise to a warm-lit fox in snow. Change the seed → a different fox, same vibe. Add "negative: cartoon" → more photorealistic. This precise control is why prompt engineering (Ep 04) applies to images too.</div></div>
+  <div class="insight"><div class="ititle">💡 WHY EARLY AI HANDS HAD 6 FINGERS</div><div class="itext">Diffusion models learned "hand-ish texture" before "hands have exactly five fingers" — because they generate the whole image at once without counting. 2026 models largely fixed this through scale and better training, and autoregressive models (which reason more) handle structure and text even better.</div></div>
+</div>`},
+
+// 5 — VIDEO & AUDIO
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">🎬 Video &amp; Audio <span class="pill pill-p">The 2026 Frontier</span></div>
+  <div class="card-desc">Video is the fastest-moving area in all of AI right now. In 2026 we've gone from flickering 4-second clips to cinematic, multi-shot scenes with perfectly synced sound — generated in one pass. Here's how, and where it stands.</div>
+
+  <div class="cbox">
+    <div class="clabel">🔬 VIDEO = DIFFUSION + TRANSFORMERS + TIME</div>
+    <div class="cbody"><span class="cmt">// An image is 2D. A video adds TIME.</span>
+<span class="cmt">// The model must keep the fox consistent</span>
+<span class="cmt">// across every frame — same fox, moving.</span>
+
+<span class="sym">Diffusion Transformer (DiT):</span>
+  • diffusion → denoises the frames
+  • transformer attention → links frames
+    so frame 60 remembers frame 1
+  • 3D compression → handles space + time
+
+<span class="grn">// This is the architecture behind Sora, Veo, Kling.</span></div>
+  </div>
+
+  <div class="slabel">🚀 THE 2026 BREAKTHROUGH — SYNCED AUDIO-VISUAL</div>
+  <div style="background:rgba(244,114,182,.05);border:1px solid rgba(244,114,182,.25);border-radius:12px;padding:13px;margin-bottom:13px">
+    <div style="font-size:.72rem;color:#c0bad4;line-height:1.8">The biggest leap of 2025–26: models now generate <b style="color:var(--pink)">video and audio together in a single pass</b> — not video first, then dubbed sound. Generate "a thunderstorm" and you get the visuals <b style="color:var(--text)">and</b> the synchronised thunder, rain, and ambient sound, all aligned. Google's Veo 3 pioneered this; Kling 3.0 and others followed in early 2026.</div>
+  </div>
+
+  <div class="slabel">🎵 AUDIO GENERATION — THREE KINDS</div>
+  <div class="g3">
+    <div class="gi"><div class="gicon">🎼</div><div class="gname" style="color:var(--gold)">Music</div><div class="gdesc">Suno, Udio — text → full songs with vocals</div></div>
+    <div class="gi"><div class="gicon">🗣️</div><div class="gname" style="color:var(--cyan)">Voice</div><div class="gdesc">ElevenLabs — text → realistic speech, any voice</div></div>
+    <div class="gi"><div class="gicon">🔊</div><div class="gname" style="color:var(--green)">Sound FX</div><div class="gdesc">Generate any sound effect from a description</div></div>
+  </div>
+
+  <div class="tlabel">📋 VIDEO GENERATION — 2026 STATE <button class="dlbtn" onclick="dlCSV('video_gen_2026.csv','Capability,2024,2026\\nClip length,~4 seconds,15+ seconds\\nResolution,720p-1080p,Native 4K (some 8K)\\nFrame rate,24fps,60fps native\\nAudio,None (silent),Synced audio in one pass\\nConsistency,Flickery,Coherent multi-shot\\nArchitecture,Early diffusion,Diffusion Transformer (DiT)\\n')">⬇ Download CSV</button></div>
+  <div class="twrap"><table>
+    <thead><tr><th>Capability</th><th>2024</th><th>2026</th></tr></thead>
+    <tbody>
+      <tr><td class="hl">Clip length</td><td class="bad">~4 sec</td><td class="ok">15+ sec</td></tr>
+      <tr><td class="hl">Resolution</td><td class="warn">1080p</td><td class="ok">Native 4K</td></tr>
+      <tr><td class="hl">Frame rate</td><td>24fps</td><td class="ok">60fps</td></tr>
+      <tr><td class="hl">Audio</td><td class="bad">Silent</td><td class="ok">Synced, 1 pass</td></tr>
+      <tr><td class="hl">Consistency</td><td class="bad">Flickery</td><td class="ok">Coherent</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="rbox"><div class="rlbl">✅ OUR FOX, ANIMATED</div><div class="rval">"red fox in snowy forest at sunset" → 15s 4K clip + crunching snow + wind + ambient birdsong</div><div class="rdesc">A 2026 video model generates the fox turning its head, snow drifting, golden light shifting — plus the synced sound of paws in snow and a soft winter wind. What took a film crew a day now takes a prompt and ~90 seconds of compute.</div></div>
+  <div class="insight"><div class="ititle">💡 WHY VIDEO IS SO HARD (AND EXPENSIVE)</div><div class="itext">A 5-second 4K clip at 60fps is 300 frames, each a high-res image, all of which must stay consistent. That's enormous compute — which is why video generation is the most expensive modality and a major driver of the AI data-centre boom. Efficiency here is one of 2026's biggest research races.</div></div>
+</div>`},
+
+// 6 — 2026 LANDSCAPE
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">📊 The 2026 Landscape <span class="pill pill-c">Who Leads Where</span></div>
+  <div class="card-desc">Generative AI moves fast — models leapfrog each other monthly. Here's an honest snapshot of where things stand in 2026 across every modality. (Rankings shift constantly; treat this as a map, not gospel — always check live leaderboards.)</div>
+
+  <div class="slabel">🏆 LEADING MODELS BY MODALITY (2026)</div>
+  ${[
+    {mod:'✍️ Text',col:'var(--green)',leaders:'Claude (Anthropic), GPT (OpenAI), Gemini (Google)',note:'Frontier LLMs — reasoning, coding, writing. The backbone of everything.'},
+    {mod:'🖼️ Image',col:'var(--fuchsia)',leaders:'GPT Image 1.5, Midjourney, Imagen, FLUX',note:'GPT Image 1.5 led Arena (autoregressive); Midjourney leads artistic style.'},
+    {mod:'🎬 Video',col:'var(--pink)',leaders:'Sora (OpenAI), Veo (Google), Kling, Alibaba',note:'Fierce competition; Alibaba & Google traded the top spot in early 2026.'},
+    {mod:'🎵 Audio',col:'var(--gold)',leaders:'Suno, Udio (music), ElevenLabs (voice)',note:'Music generation reached near-studio quality; voice is near-indistinguishable.'},
+  ].map(m=>`
+    <div style="background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:11px;padding:12px;margin-bottom:9px">
+      <div style="font-size:.78rem;font-weight:700;color:${m.col};margin-bottom:4px">${m.mod}</div>
+      <div style="font-size:.7rem;color:var(--text);line-height:1.6;margin-bottom:4px"><b>Leaders:</b> ${m.leaders}</div>
+      <div style="font-size:.65rem;color:var(--muted);line-height:1.55">${m.note}</div>
+    </div>`).join('')}
+
+  <div class="slabel">📈 THE BIG TRENDS SHAPING 2026</div>
+  ${[
+    {icon:'🔀',col:'var(--cyan)',t:'Convergence to multimodal',d:'One model handles text, image, audio, and video together — "omni" models. The boundaries between modalities are dissolving.'},
+    {icon:'⚡',col:'var(--violet)',t:'Diffusion Transformers (DiT) win',d:'The DiT architecture (diffusion + attention) became the standard for image and video — scales better than the old U-Net designs.'},
+    {icon:'🔤',col:'var(--gold)',t:'Autoregressive image generation rises',d:'GPT Image 1.5 showed generating images like text (token by token) gives superb prompt-following and readable text-in-images.'},
+    {icon:'🎬',col:'var(--pink)',t:'Native audio-visual sync',d:'Video and sound generated jointly in one pass — the defining capability leap of the year.'},
+    {icon:'🏢',col:'var(--orange)',t:'Consolidation & integration',d:'The "model-as-a-service" layer matters as much as the model. Big firms acquire specialists; tools integrate into everyday apps.'},
+  ].map(t=>`
+    <div style="display:flex;gap:10px;background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:10px;padding:11px;margin-bottom:8px">
+      <span style="font-size:1.2rem;flex-shrink:0">${t.icon}</span>
+      <div><div style="font-size:.74rem;font-weight:600;color:${t.col};margin-bottom:2px">${t.t}</div><div style="font-size:.66rem;color:#c0bad4;line-height:1.6">${t.d}</div></div>
+    </div>`).join('')}
+
+  <div class="rbox"><div class="rlbl">✅ THE HONEST TRUTH ABOUT "WHO'S BEST"</div><div class="rval">It changes monthly — and depends entirely on your task</div><div class="rdesc">Don't memorise rankings; they're stale within weeks. Instead, learn the architectures (you just did!) and check live human-vote leaderboards like LMArena (in citations) for the current state. Understanding <i>how</i> these models work outlasts any single model's reign.</div></div>
+  <div class="insight"><div class="ititle">💡 KNOWLEDGE CUTOFFS APPLY HERE TOO</div><div class="itext">This snapshot reflects early-to-mid 2026. By the time you read it, new models will have launched. That's not a flaw — it's the nature of this field. The durable knowledge is the <i>concepts</i>; the specific model names are just today's leaders in an endless race.</div></div>
+</div>`},
+
+// 7 — TEST & EVALUATE
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">🧪 Test Data &amp; Evaluation <span class="pill pill-gold">How Good Is It?</span></div>
+  <div class="card-desc">How do you measure something creative? "Looks nice" isn't science. Generative AI has real metrics — some mathematical, some human. Here's how researchers actually test these models, with sample data you can download.</div>
+
+  <div class="slabel">📐 THE KEY METRICS</div>
+  ${[
+    {col:'var(--fuchsia)',t:'FID (Fréchet Inception Distance)',d:'For images: measures how close generated images are to real ones, statistically. Lower = better (closer to real). The standard image-quality metric.',ex:'FID 5 = excellent, FID 50 = poor'},
+    {col:'var(--cyan)',t:'CLIP Score',d:'Does the image match the prompt? Uses an AI (CLIP) to score how well image and text align. Higher = better prompt-following.',ex:'0.30+ = strong match'},
+    {col:'var(--green)',t:'Human Preference (Arena)',d:'Show two outputs, let humans vote which is better. Millions of votes → an ELO ranking. The gold standard, because beauty is human.',ex:'GPT Image 1.5: ELO 1264, #1'},
+    {col:'var(--gold)',t:'Perplexity (text)',d:'For LLMs: how "surprised" the model is by real text. Lower = better language modelling. Plus task benchmarks (MMLU, coding).',ex:'Lower perplexity = more fluent'},
+  ].map(m=>`
+    <div style="background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:11px;padding:12px;margin-bottom:9px">
+      <div style="font-size:.76rem;font-weight:600;color:${m.col};margin-bottom:3px">${m.t}</div>
+      <div style="font-size:.69rem;color:#c0bad4;line-height:1.65;margin-bottom:5px">${m.d}</div>
+      <div style="font-size:.63rem;color:var(--muted);background:rgba(255,255,255,.03);border-left:2px solid ${m.col};border-radius:0 6px 6px 0;padding:5px 9px;font-family:var(--font-m)">${m.ex}</div>
+    </div>`).join('')}
+
+  <div class="tlabel">📋 SAMPLE TEST DATA — OUR FOX PROMPT, 4 MODELS <button class="dlbtn" onclick="dlCSV('genai_test_results.csv','Model,Modality,FID,CLIP_Score,Human_ELO,Gen_Time,Verdict\\nModel-A,Image,4.2,0.34,1264,8s,Excellent prompt match\\nModel-B,Image,6.8,0.31,1198,5s,Great fast\\nModel-C,Image,12.1,0.28,1102,3s,Good but literal\\nModel-D,Image,38.0,0.22,940,2s,Weak older model\\n')">⬇ Download CSV</button></div>
+  <div class="twrap"><table>
+    <thead><tr><th>Model</th><th>FID ↓</th><th>CLIP ↑</th><th>Human ELO ↑</th><th>Speed</th></tr></thead>
+    <tbody>
+      <tr><td class="hl">Model A</td><td class="ok">4.2</td><td class="ok">0.34</td><td class="ok">1264</td><td>8s</td></tr>
+      <tr><td class="hl">Model B</td><td class="ok">6.8</td><td class="ok">0.31</td><td class="ok">1198</td><td class="ok">5s</td></tr>
+      <tr><td class="hl">Model C</td><td class="warn">12.1</td><td class="warn">0.28</td><td class="warn">1102</td><td class="ok">3s</td></tr>
+      <tr><td class="hl">Model D</td><td class="bad">38.0</td><td class="bad">0.22</td><td class="bad">940</td><td class="ok">2s</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cbox">
+    <div class="clabel">🔬 READING THE RESULTS</div>
+    <div class="cbody"><span class="cmt">// Model A: best quality (FID 4.2) + best prompt</span>
+<span class="cmt">//          match (CLIP 0.34) + humans prefer it.</span>
+<span class="cmt">//          But slowest (8s). The quality leader.</span>
+
+<span class="cmt">// Model D: fast but FID 38 = far from real.</span>
+<span class="cmt">//          An older/weaker model.</span>
+
+<span class="grn">// Lesson: there's always a quality/speed trade-off.</span>
+<span class="grn">// "Best" depends on what you need.</span></div>
+  </div>
+
+  <div class="rbox"><div class="rlbl">✅ THE EVALUATION GOLDEN RULE</div><div class="rval">Metrics guide you; humans decide. Always combine both.</div><div class="rdesc">FID and CLIP catch obvious problems automatically and cheaply. But for anything creative, human preference (Arena-style) is the final word — because the whole point is to please people. The best teams use metrics to filter, then humans to judge. This connects straight to evaluation in Ep 04 and fairness auditing in Ep 07.</div></div>
+  <div class="insight"><div class="ititle">💡 BENCHMARKS CAN BE GAMED</div><div class="itext">A model can be tuned to score well on FID while producing subtly worse images for real use — "teaching to the test". This is why human-vote arenas with millions of fresh comparisons became the trusted standard: they're much harder to game than a fixed metric.</div></div>
+</div>`},
+
+// 8 — RISKS & FUTURE
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">⚠️ Risks &amp; The Future <span class="pill pill-p">Power &amp; Responsibility</span></div>
+  <div class="card-desc">Generative AI is one of the most powerful — and double-edged — technologies ever built. The same model that creates art can create convincing lies. Using it well means understanding both. This connects directly to Ep 07's ethics.</div>
+
+  <div class="slabel">⚠️ THE REAL RISKS</div>
+  ${[
+    {col:'var(--red)',icon:'🎭',t:'Deepfakes & misinformation',d:'Realistic fake video/audio of real people saying things they never said. The biggest societal risk — erodes trust in what we see and hear. Watermarking and detection are active defences.'},
+    {col:'var(--orange)',icon:'©️',t:'Copyright & training data',d:'Models trained on artists\' work without consent raises huge legal and ethical questions. Lawsuits are reshaping the field; licensed datasets are emerging.'},
+    {col:'var(--gold)',icon:'💼',t:'Jobs & creative work',d:'Generative AI automates parts of design, writing, illustration, voice acting. It augments many, displaces some. The honest answer: it\'s reshaping creative work, not simply erasing it.'},
+    {col:'var(--cyan)',icon:'⚖️',t:'Bias & representation',d:'Generators reflect their training data (Ep 07). Ask for "a CEO" and watch who appears. Auditing and diverse data are essential — same lesson as Ep 07, new modality.'},
+    {col:'var(--violet)',icon:'🌍',t:'Energy & compute cost',d:'Training and running these models — especially video — uses enormous energy. Efficiency isn\'t just cost; it\'s an environmental responsibility.'},
+  ].map(r=>`
+    <div style="background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:11px;padding:12px;margin-bottom:9px">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:4px"><span style="font-size:1.2rem">${r.icon}</span><div style="font-size:.76rem;font-weight:600;color:${r.col}">${r.t}</div></div>
+      <div style="font-size:.69rem;color:#c0bad4;line-height:1.65">${r.d}</div>
+    </div>`).join('')}
+
+  <div class="slabel">🔮 WHERE IT'S HEADING</div>
+  ${[
+    {icon:'🔀',t:'True multimodal omni-models',d:'One model that fluidly creates and understands across text, image, audio, video — already emerging.'},
+    {icon:'⚡',t:'Real-time generation',d:'Instant image and video as you type. The wait drops toward zero.'},
+    {icon:'🎮',t:'Interactive & 3D worlds',d:'Generative AI building explorable 3D scenes and game worlds, not just flat media.'},
+    {icon:'🛡️',t:'Built-in provenance',d:'Cryptographic watermarks and content credentials so we can verify what\'s AI-made.'},
+  ].map(f=>`
+    <div style="display:flex;gap:10px;background:rgba(232,121,249,.04);border:1px solid rgba(232,121,249,.18);border-radius:10px;padding:10px;margin-bottom:8px">
+      <span style="font-size:1.1rem;flex-shrink:0">${f.icon}</span>
+      <div><div style="font-size:.73rem;font-weight:600;color:var(--fuchsia);margin-bottom:2px">${f.t}</div><div style="font-size:.66rem;color:#c0bad4;line-height:1.55">${f.d}</div></div>
+    </div>`).join('')}
+
+  <div class="rbox"><div class="rlbl">✅ THE WHOLE SERIES, COMPLETE</div><div class="rval">Evolution → Stats → RAG → Prompting → Agents → Neural Nets → Ethics → Transformers → Generative AI</div><div class="rdesc">You've now travelled the entire arc of modern AI — from what it is, through how it learns and thinks, to how it creates. Generative AI is where it all comes together: transformers, prompting, ethics, evaluation — every episode shows up here. You don't just use AI now; you understand it.</div></div>
+  <div class="insight"><div class="ititle">💡 THE RESPONSIBILITY IS YOURS TOO</div><div class="itext">These tools are now in everyone's hands — including yours. The same knowledge that lets you create lets you create responsibly: label AI content, respect copyright, check for bias, and never use it to deceive. Powerful tools ask for thoughtful users. That's the note this series ends on.</div></div>
+</div>`},
+
+// 9 — AI TUTOR
+{render:()=>`
+<div class="card">
+  <div class="mode-banner mode-ai"><span class="mode-ico">🤖</span><div><div class="mode-ttl" style="color:var(--ai)">OPTIONAL AI TUTOR · LIVE TEXT GENERATION</div><div class="mode-sub">Needs your Anthropic API key · You control the cost · Strict guardrails on</div></div><div class="mode-tag" style="background:rgba(244,185,66,.15);color:var(--ai)">YOUR KEY</div></div>
+
+  <div class="card-title">🤖 AI Tutor <span class="pill pill-gold">Claude Haiku 4.5</span></div>
+  <div class="card-desc">The 9 free tabs teach everything. To go deeper — ask Claude. There's something special here: this tutor is <b style="color:var(--text)">itself generative AI</b>. When it answers, you're watching live text generation — the exact next-token sampling from Tab 4. Ask it to write our fox story, then ask for it "more creatively", and you'll feel temperature in action.</div>
+
+  <div style="background:rgba(244,185,66,.05);border:1px solid rgba(244,185,66,.28);border-radius:13px;padding:12px 14px;margin-bottom:14px">
+    <div style="font-size:.62rem;color:var(--gold);font-family:var(--font-d);letter-spacing:.1em;margin-bottom:8px">🛡️ TOKEN-SAVING GUARDRAILS (always on)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+      ${[['Single question','no loops, no recursion'],['max_tokens = 700','caps verbose answers'],['$0.20 session cap','hard stop protects budget'],['Haiku 4.5','fast &amp; low-cost model']].map(g=>`<div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:8px"><div style="font-size:.66rem;font-weight:600;color:var(--text)">${g[0]}</div><div style="font-size:.58rem;color:var(--muted);margin-top:1px">${g[1]}</div></div>`).join('')}
+    </div>
+  </div>
+
+  <div style="background:rgba(8,5,16,.9);border:1px solid rgba(244,185,66,.25);border-radius:14px;padding:15px">
+    <div style="font-size:.6rem;letter-spacing:.1em;color:var(--muted);font-family:var(--font-d);margin-bottom:6px">🔑 ANTHROPIC API KEY</div>
+    <div style="display:flex;gap:8px;margin-bottom:6px">
+      <input class="api-inp" id="apiKey" type="password" placeholder="sk-ant-api03-..." autocomplete="off"/>
+      <button class="pg-btn2" style="white-space:nowrap;padding:9px 12px;font-size:.66rem" onclick="document.getElementById('apiKey').type=document.getElementById('apiKey').type==='password'?'text':'password'">👁</button>
+    </div>
+    <div style="font-size:.6rem;color:var(--muted);margin-bottom:13px">🔒 Stays in your browser — only sent to api.anthropic.com · free key at console.anthropic.com</div>
+
+    <div style="font-size:.6rem;letter-spacing:.1em;color:var(--muted);font-family:var(--font-d);margin-bottom:7px">🤖 MODEL</div>
+    <div style="background:rgba(74,222,128,.08);border:2px solid rgba(74,222,128,.4);border-radius:11px;padding:12px;margin-bottom:13px">
+      <div style="font-size:.74rem;font-weight:700;color:var(--green)">⚡ Claude Haiku 4.5</div>
+      <div style="font-size:.58rem;color:var(--muted);margin-top:2px">$1/$5 per MTok · fast, low-cost, and itself a generative model</div>
+    </div>
+
+    <div style="font-size:.6rem;letter-spacing:.1em;color:var(--muted);font-family:var(--font-d);margin-bottom:7px">💬 SUGGESTED QUESTIONS — tap to load</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+      <button class="qchip" onclick="loadQ(this)">Write our scene — "a red fox in a snowy forest at sunset" — as a vivid 4-sentence story.</button>
+      <button class="qchip" onclick="loadQ(this)">Explain like I'm new: how is diffusion different from how you (an LLM) generate text?</button>
+      <button class="qchip" onclick="loadQ(this)">Why did GPT Image 1.5 switch to autoregressive instead of diffusion? What's the trade-off?</button>
+      <button class="qchip" onclick="loadQ(this)">How do video models keep a character consistent across hundreds of frames?</button>
+    </div>
+
+    <textarea class="api-inp" id="tutorQ" rows="3" placeholder="Or ask anything about generative AI — text, image, video, audio…" style="resize:vertical;margin-bottom:12px;line-height:1.6"></textarea>
+
+    <div style="display:flex;gap:9px;margin-bottom:12px;align-items:center">
+      <button class="ai-btn" id="askBtn" style="flex:1" onclick="askTutor()">🎓 Ask the Tutor</button>
+      <div style="text-align:center;flex-shrink:0;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9px;padding:7px 11px">
+        <div id="sessionCost" style="font-family:var(--font-m);font-size:.76rem;color:var(--green)">$0.0000</div>
+        <div style="font-size:.52rem;color:var(--muted)">of $0.20 cap</div>
+      </div>
+    </div>
+
+    <div style="background:#080510;border:1px solid var(--border2);border-radius:11px;padding:13px">
+      <div style="font-size:.6rem;color:var(--gold);font-family:var(--font-d);letter-spacing:.1em;margin-bottom:8px;display:flex;justify-content:space-between"><span>🎓 TUTOR'S ANSWER</span><span id="tutorMeta" style="font-family:var(--font-m);font-size:.6rem;color:var(--muted)"></span></div>
+      <div id="tutorOut" class="out-txt out-empty">Ask a question and watch live text generation — the very thing this episode is about.</div>
+    </div>
+  </div>
+
+  <div class="insight"><div class="ititle">💡 A FITTING FINALE</div><div class="itext">This is the last AI tutor in the series — and the most fitting. Across 9 episodes you learned what AI is, how it learns, thinks, and now creates. When this tutor generates its answer token by token, it's a living demonstration of everything you've studied: transformers, attention, sampling, and generation. You've gone from curious to genuinely understanding. 🎓</div></div>
+</div>`},
+];
+
+// ── DIFFUSION DEMO (Tab 2) ──
+let diffAnimating=false;
+const DIFF_STATUS=[
+  'Step 0: Pure random noise. No structure yet — just static.',
+  'Steps 1–5: Faint shapes emerge from the chaos. The model starts removing noise.',
+  'Steps 6–12: A form takes shape — you can sense the fox and the snowy background appearing.',
+  'Steps 13–18: Details sharpen — fur, ears, the warm sunset light. The prompt is guiding it home.',
+  'Step 20: Clean image! Noise fully removed. A red fox in a snowy forest at sunset. 🦊',
+];
+function renderDiffusion(step){
+  const cv=document.getElementById('diffCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const W=cv.width=cv.offsetWidth*2,H=cv.height=400;
+  const clarity=step/20; // 0 = noise, 1 = image
+  // draw the "fox in snow at sunset" as it emerges
+  // background: sunset gradient appears as clarity rises
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,`rgba(${Math.round(40+clarity*120)},${Math.round(30+clarity*60)},${Math.round(70+clarity*40)},1)`);
+  g.addColorStop(0.6,`rgba(${Math.round(60+clarity*180)},${Math.round(50+clarity*90)},${Math.round(80+clarity*50)},1)`);
+  g.addColorStop(1,`rgba(${Math.round(200*clarity+20)},${Math.round(210*clarity+20)},${Math.round(225*clarity+25)},1)`);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // emerging sun
+  if(clarity>0.3){
+    ctx.globalAlpha=Math.min(1,(clarity-0.3)*1.5);
+    const sun=ctx.createRadialGradient(W*0.75,H*0.3,0,W*0.75,H*0.3,W*0.18);
+    sun.addColorStop(0,'rgba(255,220,150,.9)');sun.addColorStop(1,'rgba(255,180,100,0)');
+    ctx.fillStyle=sun;ctx.beginPath();ctx.arc(W*0.75,H*0.3,W*0.18,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;
+  }
+  // emerging fox silhouette (simple shape)
+  if(clarity>0.4){
+    ctx.globalAlpha=Math.min(1,(clarity-0.4)*1.6);
+    ctx.fillStyle=`rgb(${Math.round(200*clarity+30)},${Math.round(90*clarity+20)},${Math.round(30*clarity+10)})`;
+    const fx=W*0.42,fy=H*0.62;
+    // body
+    ctx.beginPath();ctx.ellipse(fx,fy,W*0.11,H*0.13,0,0,Math.PI*2);ctx.fill();
+    // head
+    ctx.beginPath();ctx.ellipse(fx-W*0.09,fy-H*0.08,W*0.055,H*0.07,0,0,Math.PI*2);ctx.fill();
+    // ears
+    ctx.beginPath();ctx.moveTo(fx-W*0.12,fy-H*0.14);ctx.lineTo(fx-W*0.10,fy-H*0.24);ctx.lineTo(fx-W*0.07,fy-H*0.15);ctx.fill();
+    ctx.beginPath();ctx.moveTo(fx-W*0.07,fy-H*0.15);ctx.lineTo(fx-W*0.05,fy-H*0.23);ctx.lineTo(fx-W*0.03,fy-H*0.13);ctx.fill();
+    // tail
+    ctx.beginPath();ctx.ellipse(fx+W*0.13,fy+H*0.02,W*0.07,H*0.05,0.5,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;
+  }
+  // noise overlay — heavy at start, gone at end
+  const noiseAmount=1-clarity;
+  if(noiseAmount>0.02){
+    const imgData=ctx.getImageData(0,0,W,H);
+    const d=imgData.data;
+    for(let i=0;i<d.length;i+=4){
+      if(Math.random()<noiseAmount){
+        const n=Math.random()*255;
+        d[i]=n;d[i+1]=n;d[i+2]=n;
+      }
+    }
+    ctx.putImageData(imgData,0,0);
+  }
+  safeSet('diffStep',step);
+  const status=document.getElementById('diffStatus');
+  if(status){
+    let idx=0;
+    if(step===0)idx=0;else if(step<=5)idx=1;else if(step<=12)idx=2;else if(step<=18)idx=3;else idx=4;
+    status.textContent=DIFF_STATUS[idx];
+  }
+  const slider=document.getElementById('diffSlider');if(slider)slider.value=step;
+}
+function animateDiffusion(){
+  if(diffAnimating)return;
+  diffAnimating=true;
+  let step=0;
+  renderDiffusion(0);
+  const tick=()=>{
+    step++;
+    renderDiffusion(step);
+    if(step<20)setTimeout(tick,180);
+    else diffAnimating=false;
+  };
+  setTimeout(tick,180);
+}
+
+// ── AI TUTOR ──
+const MODEL={id:'claude-haiku-4-5-20251001',name:'Claude Haiku 4.5',inPrice:1,outPrice:5};
+let tutorCost=0;
+const TUTOR_CAP=0.20;
+function loadQ(btn){const t=document.getElementById('tutorQ');if(t)t.value=btn.textContent.trim();}
+const TUTOR_SYSTEM=`You are an expert, friendly tutor on Generative AI, inside an educational app (AI Education Series Ep 09). The running example throughout the episode is the prompt: "A red fox sitting in a snowy forest at sunset" — used across text, image, video, and audio generation. Topics covered: discriminative vs generative; the 4 architectures (GANs, VAEs, diffusion, autoregressive); how diffusion works (add noise / remove noise, latent diffusion); text generation (next-token sampling, temperature, top-p, top-k); image generation (diffusion pipeline, guidance, seeds, and the 2026 shift to autoregressive image models like GPT Image 1.5); video (Diffusion Transformers, synced audio-visual generation in 2026); audio (music, voice, SFX); evaluation (FID, CLIP score, human Arena/ELO, perplexity); and risks (deepfakes, copyright, bias, energy). Use the fox example where helpful. Be accurate, balanced, and concrete. Use short paragraphs and plain language. You yourself are generative AI (Claude), so you can describe text generation from the inside. Acknowledge that specific model rankings change over time.`;
+async function askTutor(){
+  const key=document.getElementById('apiKey')?.value.trim();
+  if(!key){alert('Please enter your Anthropic API key.');return;}
+  const q=document.getElementById('tutorQ')?.value.trim();
+  if(!q){alert('Please type or select a question.');return;}
+  if(tutorCost>=TUTOR_CAP){alert('Session cost cap of $'+TUTOR_CAP+' reached — protecting your budget. Refresh to reset.');return;}
+  const btn=document.getElementById('askBtn'),out=document.getElementById('tutorOut');
+  if(btn){btn.disabled=true;btn.textContent='⏳ Generating…';}
+  if(out){out.className='out-txt streaming';out.textContent='';}
+  const start=Date.now();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL.id,max_tokens:700,system:TUTOR_SYSTEM,messages:[{role:'user',content:q}]})});
+    const data=await res.json();
+    if(data.error){if(out){out.className='out-txt';out.textContent='❌ API Error: '+data.error.message;}}
+    else if(data.stop_reason==='refusal'){if(out){out.className='out-txt';out.textContent='🛡️ The model declined this request (stop_reason: "refusal"). Try rephrasing.';}}
+    else{
+      const text=data.content?.[0]?.text||'';
+      const inT=data.usage?.input_tokens||0,outT=data.usage?.output_tokens||0;
+      const cost=(inT*MODEL.inPrice+outT*MODEL.outPrice)/1_000_000;
+      tutorCost+=cost;safeSet('sessionCost','$'+tutorCost.toFixed(4));
+      const meta=document.getElementById('tutorMeta');if(meta)meta.textContent=`${MODEL.name} · ${inT+outT} tok · $${cost.toFixed(4)} · ${((Date.now()-start)/1000).toFixed(1)}s`;
+      if(out){out.className='out-txt';out.textContent=text;}
+    }
+  }catch(e){if(out){out.className='out-txt';out.textContent='❌ Error: '+e.message;}}
+  if(btn){btn.disabled=false;btn.textContent='🎓 Ask the Tutor';}
+}
+
+// ── NAVIGATION ──
+let currentTab=0;
+function showTab(idx){
+  currentTab=idx;visited.add(idx);
+  const tabEls=document.querySelectorAll('.tab');
+  tabEls.forEach((t,i)=>{t.classList.toggle('active',i===idx);t.classList.toggle('visited',visited.has(i)&&i!==idx);});
+  document.getElementById('content').innerHTML=tabs[idx].render();
+  roadmapData.forEach((r,i)=>{const rm=document.getElementById('rm'+i);if(rm&&visited.has(i)){rm.textContent='✓';rm.style.background='rgba(74,222,128,.12)';rm.style.borderColor='var(--green)';rm.style.color='var(--green)';}});
+  safeSet('navProgTxt',`Step ${idx+1} of ${tabs.length}`);
+  const fill=document.getElementById('navProgFill');if(fill)fill.style.width=((idx+1)/tabs.length*100)+'%';
+  const pb=document.getElementById('prevBtn'),nb=document.getElementById('nextBtn');
+  if(pb)pb.disabled=idx===0;
+  if(nb){nb.disabled=idx===tabs.length-1;nb.textContent=idx===tabs.length-1?'Done ✓':'Next →';}
+  const activeTab=tabEls[idx],tabsBar=document.getElementById('tabs');
+  if(activeTab&&tabsBar){const target=activeTab.offsetLeft-(tabsBar.clientWidth/2)+(activeTab.offsetWidth/2);tabsBar.scrollTo({left:Math.max(0,target),behavior:'smooth'});}
+  if(idx===2)setTimeout(()=>renderDiffusion(0),50);
+  requestAnimationFrame(()=>{
+    const contentEl=document.getElementById('content');
+    const y=window.scrollY+contentEl.getBoundingClientRect().top-110;
+    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  });
+}
+function navTab(d){const n=currentTab+d;if(n>=0&&n<tabs.length)showTab(n);}
+showTab(0);
+
+// ── PWA ICON — generative spark/palette on deep magenta ──
+(function(){
+  const c=document.createElement('canvas');c.width=c.height=512;
+  const ctx=c.getContext('2d');
+  const g=ctx.createRadialGradient(256,256,0,256,256,300);
+  g.addColorStop(0,'#3b1149');g.addColorStop(.6,'#1a0b22');g.addColorStop(1,'#0a0710');
+  ctx.fillStyle=g;ctx.fillRect(0,0,512,512);
+  ctx.strokeStyle='rgba(232,121,249,.9)';ctx.lineWidth=10;ctx.beginPath();ctx.arc(256,256,232,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='rgba(34,211,238,.5)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(256,256,202,0,Math.PI*2);ctx.stroke();
+  // a generative "spark" — four-pointed star with glowing rays (creation symbol)
+  ctx.shadowColor='#e879f9';ctx.shadowBlur=22;
+  ctx.fillStyle='#e879f9';
+  function star(cx,cy,outer,inner){
+    ctx.beginPath();
+    for(let i=0;i<8;i++){
+      const ang=Math.PI/4*i-Math.PI/2;
+      const r=i%2===0?outer:inner;
+      const x=cx+Math.cos(ang)*r,y=cy+Math.sin(ang)*r;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.closePath();ctx.fill();
+  }
+  star(256,236,95,30);
+  ctx.shadowBlur=0;
+  // small accent sparks
+  ctx.fillStyle='#22d3ee';ctx.shadowColor='#22d3ee';ctx.shadowBlur=14;
+  star(360,180,28,9);
+  ctx.fillStyle='#f4b942';ctx.shadowColor='#f4b942';
+  star(160,300,22,7);
+  ctx.shadowBlur=0;
+  // title
+  ctx.shadowColor='#e879f9';ctx.shadowBlur=14;
+  ctx.font='800 46px Cinzel, serif';ctx.fillStyle='#f5c2fb';ctx.textAlign='center';ctx.fillText('GENERATIVE',256,400);
+  ctx.font='600 30px DM Sans, sans-serif';ctx.fillStyle='#22d3ee';ctx.shadowBlur=0;ctx.fillText('AI',256,438);
+  const url=c.toDataURL('image/png');
+  document.getElementById('apple-icon').href=url;
+  document.head.insertAdjacentHTML('beforeend',`<link rel="icon" type="image/png" href="${url}">`);
+  const mf={name:'Generative AI — Ep 09',short_name:'Generative AI',description:'Episode 9 — text, image, video, audio generation; diffusion, autoregressive, the 2026 landscape',start_url:'.',display:'standalone',background_color:'#0a0710',theme_color:'#0a0710',icons:[{src:url,sizes:'512x512',type:'image/png'}]};
+  document.getElementById('manifest-link').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
+  const sw=`const C='genai-v1';self.addEventListener('install',e=>e.waitUntil(caches.open(C)));self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))))`;
+  if('serviceWorker' in navigator)navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'})));
+})();
+</script>
+</body>
+</html>
