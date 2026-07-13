@@ -431,6 +431,31 @@ const tabs=[
   <div class="card-title">✍️ Text Generation <span class="pill pill-g">How LLMs Write</span></div>
   <div class="card-desc">You learned <i>how</i> a transformer predicts the next token (Ep 08). But how does it turn that into creative writing? The answer is <b style="color:var(--text)">sampling</b> — and a few dials that control creativity vs. focus. Let's generate our fox story.</div>
 
+  <div style="background:rgba(74,222,128,.05);border:2px solid rgba(74,222,128,.3);border-radius:14px;padding:15px;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <span style="font-size:1.1rem">✍️</span>
+      <div style="font-family:var(--font-d);font-size:.76rem;color:var(--green)">LIVE TEXT GENERATOR · 100% FREE</div>
+      <div style="margin-left:auto;background:rgba(74,222,128,.15);border:1px solid rgba(74,222,128,.4);color:var(--green);font-size:.6rem;padding:3px 10px;border-radius:11px;font-weight:700">FREE ✓</div>
+    </div>
+    <div style="font-size:.68rem;color:#c0bad4;line-height:1.6;margin-bottom:12px">Drag the <b style="color:var(--text)">temperature</b> dial and watch the same fox prompt get written differently — low = safe &amp; predictable, high = wild &amp; creative. Hit shuffle to sample again.</div>
+
+    <div style="background:#080510;border:1px solid var(--border2);border-radius:11px;padding:14px;margin-bottom:11px;min-height:74px;display:flex;align-items:center">
+      <div style="font-size:.6rem;color:var(--green);font-family:var(--font-d);letter-spacing:.08em;margin-right:10px;flex-shrink:0">FOX&nbsp;→</div>
+      <div id="txtOut" style="font-size:.9rem;color:var(--text);line-height:1.6;font-style:italic">"A red fox sat quietly in the snowy forest."</div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+      <div style="font-size:.62rem;color:var(--muted);white-space:nowrap">Temp: <span id="txtTempVal" style="color:var(--green);font-family:var(--font-m)">0.2</span></div>
+      <input type="range" id="txtTemp" min="0" max="3" step="1" value="0" oninput="renderTextGen()" style="accent-color:var(--green)"/>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:.54rem;color:var(--muted2);margin-bottom:11px;font-family:var(--font-m)"><span>❄️ safe</span><span>balanced</span><span>creative</span><span>🔥 wild</span></div>
+
+    <div style="display:grid;grid-template-columns:1fr;gap:8px">
+      <button class="pg-btn" style="background:linear-gradient(135deg,var(--green),var(--teal))" onclick="shuffleTextGen()">🎲 Sample Again (same temp)</button>
+    </div>
+    <div id="txtStatus" style="font-size:.64rem;color:#c0bad4;text-align:center;margin-top:10px;line-height:1.6;background:rgba(74,222,128,.05);border-radius:8px;padding:9px">Temperature 0.2 → the model almost always picks the single most likely word. Predictable and safe.</div>
+  </div>
+
   <div class="cbox">
     <div class="clabel">🔬 THE NEXT-TOKEN LOTTERY</div>
     <div class="cbody"><span class="cmt">// Prompt: "A red fox sitting in a snowy..."</span>
@@ -463,7 +488,7 @@ temp 1.0 → "...snowy forest / field / wonderland"</code></div></div>
   </table></div>
 
   <div class="rbox"><div class="rlbl">✅ GENERATION = PREDICTION + SAMPLING</div><div class="rval">Transformer predicts probabilities → sampling dials pick words → repeat</div><div class="rdesc">That's all "creative writing" is, mechanically: predict a distribution over the next token, sample from it with some randomness, append, and loop. Temperature and top-p are why the same prompt gives you a fresh answer each time — and why you can tune an LLM from precise to poetic.</div></div>
-  <div class="insight"><div class="ititle">💡 TRY IT IN THE AI TUTOR</div><div class="itext">The optional tutor (last tab) is a live text generator. Ask it to write our fox scene, then ask it to rewrite it "more creatively" — you're directly experiencing temperature and sampling in action. It's the only modality in this episode you can run live for free with your own key.</div></div>
+  <div class="insight"><div class="ititle">💡 TRY BOTH — FREE DEMO + LIVE TUTOR</div><div class="itext">The generator above is a free, offline taste of temperature and sampling. For the real thing, the optional AI tutor (last tab) is a live text generator — ask it to write our fox scene, then "more creatively", and you'll feel temperature in action with an actual model.</div></div>
 </div>`},
 
 // 4 — IMAGE GEN
@@ -472,6 +497,32 @@ temp 1.0 → "...snowy forest / field / wonderland"</code></div></div>
   ${freeBanner}
   <div class="card-title">🖼️ Image Generation <span class="pill pill-p">Text → Picture</span></div>
   <div class="card-desc">Now we combine everything: our text prompt, embeddings (Ep 08), and diffusion (Tab 3) come together to paint a fox. There are two ways modern models do this in 2026 — let's see both.</div>
+
+  <div style="background:rgba(244,114,182,.05);border:2px solid rgba(244,114,182,.3);border-radius:14px;padding:15px;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <span style="font-size:1.1rem">🖼️</span>
+      <div style="font-family:var(--font-d);font-size:.76rem;color:var(--pink)">LIVE IMAGE GENERATOR · 100% FREE</div>
+      <div style="margin-left:auto;background:rgba(74,222,128,.15);border:1px solid rgba(74,222,128,.4);color:var(--green);font-size:.6rem;padding:3px 10px;border-radius:11px;font-weight:700">FREE ✓</div>
+    </div>
+    <div style="font-size:.68rem;color:#c0bad4;line-height:1.6;margin-bottom:12px">Change the <b style="color:var(--text)">seed</b> to get a different fox from the same prompt, or drag <b style="color:var(--text)">guidance</b> to see how strongly the prompt pulls the image. Same idea as the diffusion demo — now it's the finished picture.</div>
+
+    <canvas id="imgCanvas" class="pg" height="200" style="margin-bottom:10px"></canvas>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">
+      <div style="font-size:.62rem;color:var(--muted);white-space:nowrap;min-width:96px">Seed: <span id="imgSeedVal" style="color:var(--pink);font-family:var(--font-m)">42</span></div>
+      <input type="range" id="imgSeed" min="1" max="99" step="1" value="42" oninput="renderImageGen()" style="accent-color:var(--pink)"/>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:11px">
+      <div style="font-size:.62rem;color:var(--muted);white-space:nowrap;min-width:96px">Guidance: <span id="imgGuideVal" style="color:var(--pink);font-family:var(--font-m)">7.5</span></div>
+      <input type="range" id="imgGuide" min="1" max="15" step="1" value="8" oninput="renderImageGen()" style="accent-color:var(--pink)"/>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="pg-btn" style="background:linear-gradient(135deg,var(--pink),var(--fuchsia))" onclick="shuffleImageGen()">🎲 New Seed</button>
+      <button class="pg-btn2" onclick="animateImageGen()">✨ Re-generate</button>
+    </div>
+    <div id="imgStatus" style="font-size:.64rem;color:#c0bad4;text-align:center;margin-top:10px;line-height:1.6;background:rgba(244,114,182,.05);border-radius:8px;padding:9px">Seed 42 · guidance 7.5 — a balanced, prompt-following fox. Change the seed for a totally different one.</div>
+  </div>
 
   <div class="cbox">
     <div class="clabel">🔬 THE DIFFUSION PIPELINE — TEXT TO IMAGE</div>
@@ -513,6 +564,28 @@ temp 1.0 → "...snowy forest / field / wonderland"</code></div></div>
   ${freeBanner}
   <div class="card-title">🎬 Video &amp; Audio <span class="pill pill-p">The 2026 Frontier</span></div>
   <div class="card-desc">Video is the fastest-moving area in all of AI right now. In 2026 we've gone from flickering 4-second clips to cinematic, multi-shot scenes with perfectly synced sound — generated in one pass. Here's how, and where it stands.</div>
+
+  <div style="background:rgba(251,146,60,.05);border:2px solid rgba(251,146,60,.3);border-radius:14px;padding:15px;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <span style="font-size:1.1rem">🎬</span>
+      <div style="font-family:var(--font-d);font-size:.76rem;color:var(--orange)">LIVE VIDEO GENERATOR · 100% FREE</div>
+      <div style="margin-left:auto;background:rgba(74,222,128,.15);border:1px solid rgba(74,222,128,.4);color:var(--green);font-size:.6rem;padding:3px 10px;border-radius:11px;font-weight:700">FREE ✓</div>
+    </div>
+    <div style="font-size:.68rem;color:#c0bad4;line-height:1.6;margin-bottom:12px">Press play and watch our fox come alive — the head turns, snow drifts, sunset light shifts. Scrub the <b style="color:var(--text)">frame</b> slider to see how every frame stays the <i>same</i> fox. That consistency is the hard part.</div>
+
+    <canvas id="vidCanvas" class="pg" height="200" style="margin-bottom:10px"></canvas>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="font-size:.62rem;color:var(--muted);white-space:nowrap">Frame: <span id="vidFrameVal" style="color:var(--orange);font-family:var(--font-m)">1</span>/60</div>
+      <input type="range" id="vidFrame" min="0" max="59" step="1" value="0" oninput="renderVideoGen(parseInt(this.value))" style="accent-color:var(--orange)"/>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="pg-btn" style="background:linear-gradient(135deg,var(--orange),var(--gold))" onclick="playVideoGen()">▶ Play Clip</button>
+      <button class="pg-btn2" onclick="renderVideoGen(0)">↺ Rewind</button>
+    </div>
+    <div id="vidStatus" style="font-size:.64rem;color:#c0bad4;text-align:center;margin-top:10px;line-height:1.6;background:rgba(251,146,60,.05);border-radius:8px;padding:9px">Frame 1 of 60 — the fox at rest. Press play to generate 2.5 seconds of motion at 24fps.</div>
+  </div>
 
   <div class="cbox">
     <div class="clabel">🔬 VIDEO = DIFFUSION + TRANSFORMERS + TIME</div>
@@ -816,6 +889,159 @@ function animateDiffusion(){
   setTimeout(tick,180);
 }
 
+// ── TEXT GEN DEMO (Tab 3) ──
+// Word banks by "temperature" — safe/common at low temp, wild/rare at high temp.
+const TXT_BANKS={
+  open:[['A red fox'],['A red fox','A little fox'],['A red fox','A russet fox','A lone fox'],['Vermilion fox','A wild ember of a fox','Some russet ghost']],
+  verb:[['sat'],['sat','rested'],['curled','settled','nestled'],['smouldered','dreamed','melted']],
+  place:[['in the snowy forest'],['in the snowy forest','beneath frosted pines'],['against the hushed white woods','among the frost-bright pines'],['inside the silver-dusked hush','through the snow-stunned quiet']],
+  end:[['.'],['as snow fell softly.'],['while the sunset bled gold.','as dusk turned amber.'],['—a spark threading the cold.','—warmth the winter forgot.']],
+};
+const TXT_STATUS=[
+  'Temperature 0.2 → the model almost always picks the single most likely word. Predictable and safe.',
+  'Temperature 0.7 → a little variety creeps in. Still sensible, but no longer identical every time.',
+  'Temperature 1.1 → now it takes creative risks — richer imagery, less predictable word choices.',
+  'Temperature 1.8 → wild mode! It reaches for rare, poetic, surprising words. Beautiful — or nonsense.',
+];
+const TXT_TEMPS=['0.2','0.7','1.1','1.8'];
+let txtLevel=0;
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function renderTextGen(){
+  const slider=document.getElementById('txtTemp');if(!slider)return;
+  txtLevel=parseInt(slider.value);
+  safeSet('txtTempVal',TXT_TEMPS[txtLevel]);
+  const s=`"${pick(TXT_BANKS.open[txtLevel])} ${pick(TXT_BANKS.verb[txtLevel])} ${pick(TXT_BANKS.place[txtLevel])}${(TXT_BANKS.end[txtLevel][0].startsWith('.')||TXT_BANKS.end[txtLevel][0].startsWith('—')||TXT_BANKS.end[txtLevel][0].startsWith(' ')?'':' ')}${pick(TXT_BANKS.end[txtLevel])}"`;
+  const out=document.getElementById('txtOut');if(out)out.textContent=s.replace(' .','.').replace('  ',' ');
+  safeSet('txtStatus',TXT_STATUS[txtLevel]);
+}
+function shuffleTextGen(){renderTextGen();}
+
+// ── SEEDED FOX RENDERER (shared by image + video demos) ──
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// Draws a complete fox-in-snow scene. seed varies pose/hue; motion (0..1) animates head/snow/light; guide (1..15) sets prompt-adherence clarity.
+function drawFoxScene(ctx,W,H,seed,motion,guide){
+  const rnd=mulberry32(seed*2654435761);
+  const adher=Math.min(1,guide/12); // higher guidance = cleaner, more literal fox
+  const hueShift=(rnd()-0.5)*40*(1-adher); // low guidance = more colour drift
+  // sky / sunset
+  const sunT=motion; // sun sinks slightly across the clip
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,`rgb(${60+sunT*30},${40+sunT*15},${90})`);
+  g.addColorStop(0.55,`rgb(${230+hueShift},${140+sunT*20},${90})`);
+  g.addColorStop(1,`rgb(${225},${230},${240})`);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // sun — dips over the clip
+  const sunY=H*(0.28+motion*0.10),sunX=W*0.75;
+  const sun=ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,W*0.2);
+  sun.addColorStop(0,'rgba(255,225,160,.95)');sun.addColorStop(1,'rgba(255,180,100,0)');
+  ctx.fillStyle=sun;ctx.beginPath();ctx.arc(sunX,sunY,W*0.2,0,Math.PI*2);ctx.fill();
+  // distant pines (seeded)
+  ctx.fillStyle=`rgba(30,40,55,${0.5+adher*0.3})`;
+  for(let i=0;i<7;i++){const px=W*(0.05+i*0.14)+rnd()*20;const ph=H*(0.16+rnd()*0.1);const py=H*0.66;
+    ctx.beginPath();ctx.moveTo(px,py-ph);ctx.lineTo(px-W*0.03,py);ctx.lineTo(px+W*0.03,py);ctx.closePath();ctx.fill();}
+  // snow ground
+  ctx.fillStyle='rgba(235,240,250,.95)';ctx.fillRect(0,H*0.66,W,H*0.34);
+  // fox — head turns with motion
+  const fx=W*0.42,fy=H*0.60;
+  const foxR=Math.round(210+hueShift),foxG=Math.round(95+sunT*10),foxB=40;
+  ctx.fillStyle=`rgb(${foxR},${foxG},${foxB})`;
+  ctx.beginPath();ctx.ellipse(fx,fy,W*0.11,H*0.13,0,0,Math.PI*2);ctx.fill(); // body
+  // tail sways with motion
+  const tailAng=0.5+Math.sin(motion*Math.PI*2)*0.25;
+  ctx.beginPath();ctx.ellipse(fx+W*0.13,fy+H*0.02,W*0.075,H*0.05,tailAng,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=`rgb(255,255,255)`; // tail tip
+  ctx.beginPath();ctx.ellipse(fx+W*0.17,fy-H*0.01,W*0.025,H*0.02,tailAng,0,Math.PI*2);ctx.fill();
+  // head turns left↔right as the clip plays
+  const turn=Math.sin(motion*Math.PI*2)*W*0.025;
+  const hx=fx-W*0.09+turn,hy=fy-H*0.08;
+  ctx.fillStyle=`rgb(${foxR},${foxG},${foxB})`;
+  ctx.beginPath();ctx.ellipse(hx,hy,W*0.055,H*0.07,0,0,Math.PI*2);ctx.fill(); // head
+  // ears
+  ctx.beginPath();ctx.moveTo(hx-W*0.03,hy-H*0.06);ctx.lineTo(hx-W*0.015,hy-H*0.13);ctx.lineTo(hx+W*0.005,hy-H*0.055);ctx.fill();
+  ctx.beginPath();ctx.moveTo(hx+W*0.01,hy-H*0.055);ctx.lineTo(hx+W*0.03,hy-H*0.12);ctx.lineTo(hx+W*0.045,hy-H*0.045);ctx.fill();
+  // snout
+  ctx.beginPath();ctx.moveTo(hx-W*0.05,hy);ctx.lineTo(hx-W*0.085,hy+H*0.02);ctx.lineTo(hx-W*0.05,hy+H*0.03);ctx.fill();
+  // eye
+  ctx.fillStyle='#1a1206';ctx.beginPath();ctx.arc(hx-W*0.025,hy-H*0.005,W*0.008,0,Math.PI*2);ctx.fill();
+  // falling snow (animated by motion, seeded positions)
+  ctx.fillStyle='rgba(255,255,255,.9)';
+  for(let i=0;i<40;i++){const sxb=rnd();const flakeX=(sxb*W+Math.sin((motion*6+i))*8)%W;const flakeY=((rnd()*H)+motion*H*1.2)%H;const r=1+rnd()*2.2;ctx.beginPath();ctx.arc(flakeX,flakeY,r,0,Math.PI*2);ctx.fill();}
+  // low-guidance haze (less literal prompt following)
+  if(adher<0.8){ctx.fillStyle=`rgba(120,110,140,${(0.8-adher)*0.5})`;ctx.fillRect(0,0,W,H);}
+}
+
+// ── IMAGE GEN DEMO (Tab 4) ──
+let imgSeedV=42,imgGuideV=8;
+function renderImageGen(){
+  const cv=document.getElementById('imgCanvas');if(!cv)return;
+  const ss=document.getElementById('imgSeed'),gg=document.getElementById('imgGuide');
+  if(ss)imgSeedV=parseInt(ss.value);
+  if(gg)imgGuideV=parseInt(gg.value);
+  safeSet('imgSeedVal',imgSeedV);
+  safeSet('imgGuideVal',(imgGuideV).toFixed(1));
+  const ctx=cv.getContext('2d');
+  const W=cv.width=cv.offsetWidth*2,H=cv.height=400;
+  drawFoxScene(ctx,W,H,imgSeedV,0,imgGuideV);
+  const st=document.getElementById('imgStatus');
+  if(st){
+    let msg=`Seed ${imgSeedV} · guidance ${imgGuideV.toFixed(1)} — `;
+    if(imgGuideV<=4)msg+='low guidance: the model wanders off-prompt — dreamier, less literal, hazier.';
+    else if(imgGuideV<=10)msg+='balanced: a clear fox that follows the prompt while staying natural.';
+    else msg+='high guidance: rigidly literal — sharp and on-prompt, sometimes over-saturated.';
+    st.textContent=msg;
+  }
+}
+function shuffleImageGen(){
+  const ss=document.getElementById('imgSeed');
+  if(ss){ss.value=1+Math.floor(Math.random()*99);}
+  animateImageGen();
+}
+function animateImageGen(){
+  // quick "denoise" flourish: render a few noisy frames then settle
+  const cv=document.getElementById('imgCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d');const W=cv.width,H=cv.height;
+  let f=0;const frames=6;
+  const tick=()=>{
+    renderImageGen();
+    const na=(1-f/frames)*0.7;
+    if(na>0.02){const d=ctx.getImageData(0,0,W,H);const px=d.data;for(let i=0;i<px.length;i+=4){if(Math.random()<na){const n=Math.random()*255;px[i]=n;px[i+1]=n;px[i+2]=n;}}ctx.putImageData(d,0,0);}
+    f++;if(f<=frames)setTimeout(tick,70);
+  };
+  tick();
+}
+
+// ── VIDEO GEN DEMO (Tab 5) ──
+let vidPlaying=false;
+function renderVideoGen(frame){
+  const cv=document.getElementById('vidCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const W=cv.width=cv.offsetWidth*2,H=cv.height=400;
+  const motion=frame/59;
+  drawFoxScene(ctx,W,H,42,motion,9); // fixed seed = SAME fox every frame (consistency!)
+  safeSet('vidFrameVal',frame+1);
+  const sl=document.getElementById('vidFrame');if(sl)sl.value=frame;
+  const st=document.getElementById('vidStatus');
+  if(st){
+    const sec=(frame/24).toFixed(1);
+    if(frame===0)st.textContent='Frame 1 of 60 — the fox at rest. Press play to generate 2.5 seconds of motion at 24fps.';
+    else if(frame>=59)st.textContent='Frame 60 — clip complete! Notice it stayed the SAME fox throughout. That consistency is what makes video generation hard.';
+    else st.textContent=`Frame ${frame+1} of 60 (${sec}s) — head turning, tail swaying, snow drifting, sun dipping. Same fox, every frame.`;
+  }
+}
+function playVideoGen(){
+  if(vidPlaying)return;
+  vidPlaying=true;
+  let frame=0;
+  renderVideoGen(0);
+  const tick=()=>{
+    frame++;
+    renderVideoGen(frame);
+    if(frame<59)setTimeout(tick,55);
+    else vidPlaying=false;
+  };
+  setTimeout(tick,55);
+}
+
 // ── AI TUTOR ──
 const MODEL={id:'claude-haiku-4-5-20251001',name:'Claude Haiku 4.5',inPrice:1,outPrice:5};
 let tutorCost=0;
@@ -865,6 +1091,9 @@ function showTab(idx){
   const activeTab=tabEls[idx],tabsBar=document.getElementById('tabs');
   if(activeTab&&tabsBar){const target=activeTab.offsetLeft-(tabsBar.clientWidth/2)+(activeTab.offsetWidth/2);tabsBar.scrollTo({left:Math.max(0,target),behavior:'smooth'});}
   if(idx===2)setTimeout(()=>renderDiffusion(0),50);
+  if(idx===3)setTimeout(()=>renderTextGen(),50);
+  if(idx===4)setTimeout(()=>renderImageGen(),50);
+  if(idx===5)setTimeout(()=>renderVideoGen(0),50);
   requestAnimationFrame(()=>{
     const contentEl=document.getElementById('content');
     const y=window.scrollY+contentEl.getBoundingClientRect().top-110;
